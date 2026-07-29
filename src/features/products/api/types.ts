@@ -1,4 +1,26 @@
-export type { Product } from '@/constants/mock-api';
+export const PRODUCT_CATEGORIES = [
+  'Electronics',
+  'Furniture',
+  'Clothing',
+  'Toys',
+  'Groceries',
+  'Books',
+  'Jewelry',
+  'Beauty Products'
+] as const;
+
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+
+export interface Product {
+  photo_url: string;
+  name: string;
+  description: string;
+  created_at: string;
+  price: number;
+  id: number;
+  category: ProductCategory;
+  updated_at: string;
+}
 
 export type ProductFilters = {
   page?: number;
@@ -15,19 +37,24 @@ export type ProductsResponse = {
   total_products: number;
   offset: number;
   limit: number;
-  products: import('@/constants/mock-api').Product[];
+  products: Product[];
 };
 
-export type ProductByIdResponse = {
-  success: boolean;
-  time: string;
-  message: string;
-  product: import('@/constants/mock-api').Product;
-};
+export type ProductByIdResponse =
+  | {
+      success: true;
+      time: string;
+      message: string;
+      product: Product;
+    }
+  | {
+      success: false;
+      message: string;
+    };
 
 export type ProductMutationPayload = {
   name: string;
-  category: string;
+  category: ProductCategory;
   price: number;
   description: string;
 };

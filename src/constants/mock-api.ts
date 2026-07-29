@@ -4,33 +4,15 @@
 
 import { faker } from '@faker-js/faker';
 import { matchSorter } from 'match-sorter'; // For filtering
+import {
+  PRODUCT_CATEGORIES,
+  type Product,
+  type ProductByIdResponse
+} from '@/features/products/api/types';
 
 export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Define the shape of Product data
-export type Product = {
-  photo_url: string;
-  name: string;
-  description: string;
-  created_at: string;
-  price: number;
-  id: number;
-  category: string;
-  updated_at: string;
-};
-
 function generateRandomProductData(id: number): Product {
-  const categories = [
-    'Electronics',
-    'Furniture',
-    'Clothing',
-    'Toys',
-    'Groceries',
-    'Books',
-    'Jewelry',
-    'Beauty Products'
-  ];
-
   return {
     id,
     name: faker.commerce.productName(),
@@ -38,7 +20,7 @@ function generateRandomProductData(id: number): Product {
     created_at: faker.date.between({ from: '2022-01-01', to: '2023-12-31' }).toISOString(),
     price: parseFloat(faker.commerce.price({ min: 5, max: 500, dec: 2 })),
     photo_url: `https://api.slingacademy.com/public/sample-products/${id}.png`,
-    category: faker.helpers.arrayElement(categories),
+    category: faker.helpers.arrayElement(PRODUCT_CATEGORIES),
     updated_at: faker.date.recent().toISOString()
   };
 }
@@ -49,6 +31,7 @@ export const fakeProducts = {
 
   // Initialize with sample data
   initialize() {
+    faker.seed(20_260_729);
     const sampleProducts: Product[] = [];
     // Generate remaining records
     for (let i = 1; i <= 20; i++) {
@@ -112,8 +95,8 @@ export const fakeProducts = {
         if (sortItems.length > 0) {
           const { id, desc } = sortItems[0];
           allProducts.sort((a, b) => {
-            const aVal = (a as Record<string, unknown>)[id];
-            const bVal = (b as Record<string, unknown>)[id];
+            const aVal = (a as unknown as Record<string, unknown>)[id];
+            const bVal = (b as unknown as Record<string, unknown>)[id];
             if (typeof aVal === 'number' && typeof bVal === 'number') {
               return desc ? bVal - aVal : aVal - bVal;
             }
@@ -149,7 +132,7 @@ export const fakeProducts = {
   },
 
   // Get a specific product by its ID
-  async getProductById(id: number) {
+  async getProductById(id: number): Promise<ProductByIdResponse> {
     await delay(3000); // Simulate a slow API call
 
     // Find the product by its ID
@@ -177,10 +160,11 @@ export const fakeProducts = {
   async createProduct(data: Omit<Product, 'id' | 'created_at' | 'updated_at' | 'photo_url'>) {
     await delay(1000);
 
+    const id = Math.max(0, ...this.records.map((product) => product.id)) + 1;
     const newProduct: Product = {
       ...data,
-      id: this.records.length + 1,
-      photo_url: `https://api.slingacademy.com/public/sample-products/${this.records.length + 1}.png`,
+      id,
+      photo_url: `https://api.slingacademy.com/public/sample-products/${id}.png`,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     };

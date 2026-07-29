@@ -12,6 +12,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const ROOT = process.cwd();
+const LOCALIZED_DASHBOARD_ROOT = 'src/app/[locale]/dashboard';
 
 // Feature-specific doc content is removed by CONTENT ANCHORS — no marker
 // comments live in the docs themselves. Rule types, applied per file:
@@ -121,24 +122,22 @@ const DOC_RULES = {
     { file: 'Dockerfile.bun', lines: ['ARG NEXT_PUBLIC_SENTRY'] }
   ],
   kanban: [
-    { file: 'README.md', lines: ['| [Kanban Board](', '── kanban'] },
-    { file: 'AGENTS.md', lines: ['── kanban', '# Remove kanban board'] }
+    { file: 'README.md', lines: ['- Kanban board with drag-and-drop interactions'] }
   ],
   chat: [
-    { file: 'README.md', lines: ['| [Chat](', '── chat'] },
-    { file: 'AGENTS.md', lines: ['── chat', '# Remove messaging UI'] }
+    {
+      file: 'README.md',
+      lines: ['- Chat interface with responsive conversation and message views']
+    }
   ],
   notifications: [
-    { file: 'README.md', lines: ['| [Notifications](', '── notifications'] },
-    { file: 'AGENTS.md', lines: ['── notifications', '# Remove notification center'] }
+    { file: 'README.md', lines: ['- Notification center with local state'] }
   ],
-  themes: [{ file: 'AGENTS.md', lines: ['# Keep one theme, remove rest'] }],
+  themes: [
+    { file: 'README.md', lines: ['- Ten built-in themes with a theme switcher'] }
+  ],
   examples: [
-    { file: 'README.md', lines: ['| [React Query Demo](', '── react-query'] },
-    // No '── forms' / '── elements' anchors: the only tree line matching
-    // those is src/components/forms/ (shared field wrappers), which
-    // survives examples removal.
-    { file: 'AGENTS.md', lines: ['── react-query'], sections: ['### Icon Showcase Page'] },
+    { file: 'README.md', lines: ['- Form, icon, and React Query example pages'] },
     {
       file: 'docs/forms.md',
       lines: [
@@ -157,11 +156,11 @@ const FEATURES = {
   clerk: {
     name: 'Clerk (Authentication, Organizations, Billing)',
     folders: [
-      'src/app/auth',
-      'src/app/dashboard/workspaces',
-      'src/app/dashboard/billing',
-      'src/app/dashboard/profile',
-      'src/app/dashboard/exclusive',
+      'src/app/[locale]/auth',
+      `${LOCALIZED_DASHBOARD_ROOT}/workspaces`,
+      `${LOCALIZED_DASHBOARD_ROOT}/billing`,
+      `${LOCALIZED_DASHBOARD_ROOT}/profile`,
+      `${LOCALIZED_DASHBOARD_ROOT}/exclusive`,
       'src/features/auth',
       'src/features/profile',
       '.clerk'
@@ -192,7 +191,7 @@ const FEATURES = {
   },
   kanban: {
     name: 'Kanban (Drag & Drop task board)',
-    folders: ['src/app/dashboard/kanban', 'src/features/kanban'],
+    folders: [`${LOCALIZED_DASHBOARD_ROOT}/kanban`, 'src/features/kanban'],
     files: ['src/components/ui/kanban.tsx'],
     dependencies: [
       '@dnd-kit/core',
@@ -204,14 +203,14 @@ const FEATURES = {
   },
   chat: {
     name: 'Chat (Messaging UI)',
-    folders: ['src/app/dashboard/chat', 'src/features/chat'],
+    folders: [`${LOCALIZED_DASHBOARD_ROOT}/chat`, 'src/features/chat'],
     files: ['src/components/ui/file-preview.tsx'],
     dependencies: [],
     navItemsToRemove: ['/dashboard/chat']
   },
   notifications: {
     name: 'Notifications (Notification center & page)',
-    folders: ['src/app/dashboard/notifications', 'src/features/notifications'],
+    folders: [`${LOCALIZED_DASHBOARD_ROOT}/notifications`, 'src/features/notifications'],
     files: ['src/components/ui/notification-card.tsx'],
     dependencies: [],
     navItemsToRemove: ['/dashboard/notifications']
@@ -219,9 +218,9 @@ const FEATURES = {
   examples: {
     name: 'Examples (Forms, React Query demo, Icons)',
     folders: [
-      'src/app/dashboard/forms',
-      'src/app/dashboard/elements',
-      'src/app/dashboard/react-query',
+      `${LOCALIZED_DASHBOARD_ROOT}/forms`,
+      `${LOCALIZED_DASHBOARD_ROOT}/elements`,
+      `${LOCALIZED_DASHBOARD_ROOT}/react-query`,
       'src/features/forms',
       'src/features/elements',
       'src/features/react-query-demo'
@@ -257,6 +256,29 @@ const FEATURES = {
 };
 
 // ─── Safety Check ───────────────────────────────────────────────────
+
+function isFeatureInstalled(featureName, feature) {
+  if (featureName === 'themes') {
+    const themesDir = path.join(ROOT, 'src/styles/themes');
+    return (
+      fs.existsSync(themesDir) &&
+      fs.readdirSync(themesDir).some((file) => file.endsWith('.css'))
+    );
+  }
+
+  const pkgPath = path.join(ROOT, 'package.json');
+  const pkg = fs.existsSync(pkgPath) ? JSON.parse(fs.readFileSync(pkgPath, 'utf8')) : {};
+  const declaredDependencies = {
+    ...(pkg.dependencies || {}),
+    ...(pkg.devDependencies || {})
+  };
+
+  return Boolean(
+    feature.dependencies?.some((dependency) => dependency in declaredDependencies) ||
+      feature.folders?.some((folder) => fs.existsSync(path.join(ROOT, folder))) ||
+      feature.files?.some((file) => fs.existsSync(path.join(ROOT, file)))
+  );
+}
 
 function checkGitSafe() {
   try {
@@ -325,6 +347,10 @@ class FeatureCleanup {
         console.log(`⚠️  Unknown feature: ${featureName}`);
         continue;
       }
+      if (!isFeatureInstalled(featureName, feature)) {
+        this.log(`Already removed, skipping: ${feature.name}`);
+        continue;
+      }
 
       console.log(`\n📦 Removing ${feature.name}...`);
 
@@ -388,7 +414,7 @@ class FeatureCleanup {
       }
       console.log('\n✨ Cleanup complete!\n');
       console.log('📋 Next steps:');
-      console.log('  1. Run: bun install (or npm install) to sync dependencies');
+      console.log('  1. Run: bun install to sync dependencies');
       console.log('  2. Review and test your application');
       console.log('  3. To revert: git restore . (or git checkout .)');
       console.log('     Untracked files are not covered by git restore — modified env files');
@@ -1149,6 +1175,7 @@ ${Object.entries(FEATURES)
 function listFeatures() {
   console.log('\n📦 Available features:\n');
   for (const [key, value] of Object.entries(FEATURES)) {
+    if (!isFeatureInstalled(key, value)) continue;
     console.log(`  ${key}`);
     console.log(`    ${value.name}`);
     if (value.folders?.length) console.log(`    Folders: ${value.folders.length}`);
@@ -1171,6 +1198,7 @@ async function runInteractive(options = {}) {
 
   const selected = [];
   for (const [key, value] of Object.entries(FEATURES)) {
+    if (!isFeatureInstalled(key, value)) continue;
     const answer = await question(`  Remove ${value.name}? (y/N) `);
     if (answer.toLowerCase() === 'y') {
       selected.push(key);

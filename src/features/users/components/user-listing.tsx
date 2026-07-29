@@ -1,8 +1,10 @@
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { getQueryClient } from '@/lib/query-client';
 import { searchParamsCache } from '@/lib/searchparams';
-import { usersQueryOptions } from '../api/queries';
+import { usersServerQueryOptions } from '../api/server-queries';
 import { UsersTable } from './users-table';
+import { DataTableSkeleton } from '@/components/ui/table/data-table-skeleton';
+import { Suspense } from 'react';
 
 export default function UserListingPage() {
   const page = searchParamsCache.get('page');
@@ -21,11 +23,15 @@ export default function UserListingPage() {
 
   const queryClient = getQueryClient();
 
-  void queryClient.prefetchQuery(usersQueryOptions(filters));
+  void queryClient.prefetchQuery(usersServerQueryOptions(filters));
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <UsersTable />
+      <Suspense
+        fallback={<DataTableSkeleton columnCount={6} rowCount={pageLimit} filterCount={2} />}
+      >
+        <UsersTable />
+      </Suspense>
     </HydrationBoundary>
   );
 }

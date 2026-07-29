@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { getProducts, getProductById } from './service';
+import { getProducts, getProductById } from './client';
 import type { Product, ProductFilters } from './types';
 
 export type { Product };

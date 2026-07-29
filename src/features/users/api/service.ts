@@ -1,31 +1,18 @@
 // ============================================================
-// User Service — Data Access Layer
+// User Service — server-side Data Access Layer
 // ============================================================
-// This is the ONLY file you modify when connecting to your backend.
-// Queries (queries.ts) and components import from here — they never change.
+// Server Components and Route Handlers call this module directly.
+// Browser queries and mutations use client.ts, which calls the Route Handlers.
 //
 // Pick your pattern and replace the function bodies below:
 //
-// 1. Server Actions + ORM (Prisma / Drizzle / Supabase)
-//    → Add 'use server' at the top of this file
-//    → Call your ORM directly in each function
-//
-// 2. Route Handlers + ORM
-//    → import { apiClient } from '@/lib/api-client'
-//    → return apiClient<UsersResponse>('/users?...')
-//    → Replace mock calls in route handlers (src/app/api/users/) with ORM
-//
-// 3. BFF — Route Handlers proxy to external backend (Laravel, Go, etc.)
-//    → import { apiClient } from '@/lib/api-client'
-//    → return apiClient<UsersResponse>('/users?...')
-//    → Route handlers proxy requests to your external backend service
-//
-// 4. Direct external API (frontend-only, no Next.js backend)
-//    → const res = await fetch('https://your-api.com/users?...')
-//    → return res.json()
+// Replace the mock calls below with your ORM or upstream API. Keep this module
+// server-only so RSC prefetching never makes an HTTP request back into this app.
 //
 // Current: Mock (in-memory fake data for demo/prototyping)
 // ============================================================
+
+import 'server-only';
 
 import { fakeUsers } from '@/constants/mock-api-users';
 import type { UserFilters, UsersResponse, UserMutationPayload } from './types';

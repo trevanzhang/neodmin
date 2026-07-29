@@ -4,7 +4,7 @@ import { useAppForm, useFormFields } from '@/components/ui/tanstack-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { createProductMutation, updateProductMutation } from '../api/mutations';
-import type { Product } from '../api/types';
+import { PRODUCT_CATEGORIES, type Product } from '../api/types';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
@@ -23,19 +23,13 @@ export default function ProductForm({
   const t = useTranslations('Products');
   const isEdit = !!initialData;
 
-  const categoryOptions = [
-    { value: 'beauty', label: t('categories.Beauty Products') },
-    { value: 'electronics', label: t('categories.Electronics') },
-    { value: 'home', label: t('categories.Home & Garden') },
-    { value: 'sports', label: t('categories.Sports & Outdoors') }
-  ];
+  const categoryOptions = PRODUCT_CATEGORIES.map((category) => ({
+    value: category,
+    label: t(`categories.${category}`)
+  }));
 
   const createMutation = useMutation({
     ...createProductMutation,
-    onSuccess: () => {
-      toast.success(t('toastCreated'));
-      router.push('/dashboard/product');
-    },
     onError: () => {
       toast.error(t('toastCreateFailed'));
     }
@@ -43,10 +37,6 @@ export default function ProductForm({
 
   const updateMutation = useMutation({
     ...updateProductMutation,
-    onSuccess: () => {
-      toast.success(t('toastUpdated'));
-      router.push('/dashboard/product');
-    },
     onError: () => {
       toast.error(t('toastUpdateFailed'));
     }
@@ -54,7 +44,6 @@ export default function ProductForm({
 
   const form = useAppForm({
     defaultValues: {
-      image: undefined,
       name: initialData?.name ?? '',
       category: initialData?.category ?? '',
       price: initialData?.price,
@@ -72,15 +61,27 @@ export default function ProductForm({
       };
 
       if (isEdit) {
-        updateMutation.mutate({ id: initialData.id, values: payload });
+        updateMutation.mutate(
+          { id: initialData.id, values: payload },
+          {
+            onSuccess: () => {
+              toast.success(t('toastUpdated'));
+              router.push('/dashboard/product');
+            }
+          }
+        );
       } else {
-        createMutation.mutate(payload);
+        createMutation.mutate(payload, {
+          onSuccess: () => {
+            toast.success(t('toastCreated'));
+            router.push('/dashboard/product');
+          }
+        });
       }
     }
   });
 
-  const { FormTextField, FormSelectField, FormTextareaField, FormFileUploadField } =
-    useFormFields<ProductFormValues>();
+  const { FormTextField, FormSelectField, FormTextareaField } = useFormFields<ProductFormValues>();
 
   return (
     <Card className='mx-auto w-full'>
@@ -90,14 +91,6 @@ export default function ProductForm({
       <CardContent>
         <form.AppForm>
           <form.Form className='space-y-8'>
-            <FormFileUploadField
-              name='image'
-              label={t('formImage')}
-              description={t('formImageDesc')}
-              maxSize={5 * 1024 * 1024}
-              maxFiles={4}
-            />
-
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
               <FormTextField
                 name='name'

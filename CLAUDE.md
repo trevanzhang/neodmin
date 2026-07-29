@@ -1,19 +1,21 @@
 # CLAUDE.md
 
-This is a Next.js 16 + shadcn/ui admin dashboard starter kit.
+This is a Next.js 16 + shadcn/ui admin dashboard template.
 
-## Key References
+## Key references
 
-- **[AGENTS.md](./AGENTS.md)** — Full project overview, tech stack, structure, conventions, data fetching patterns, deployment
-- **[docs/forms.md](./docs/forms.md)** — Form system: TanStack Form + Zod, composable fields, validation, multi-step, sheet/dialog forms
-- **[docs/themes.md](./docs/themes.md)** — Theme system: OKLCH colors, adding themes, font config
+- [AGENTS.md](./AGENTS.md) is the canonical project guide.
+- [docs/forms.md](./docs/forms.md) documents TanStack Form patterns.
+- [docs/themes.md](./docs/themes.md) documents themes and fonts.
 
-## Critical Conventions
+## Critical conventions
 
-- **React Query** for all data fetching — `void prefetchQuery()` on server + `useSuspenseQuery` on client (standard TanStack pattern), `useMutation` for forms, `HydrationBoundary` + `dehydrate` for hydration, `<Suspense fallback>` for streaming
-- **API layer** per feature — `api/types.ts` → `api/service.ts` → `api/queries.ts`; queries use key factories (`entityKeys.all/list/detail`); components import from service and queries, never from mock APIs directly
-- **nuqs** for URL search params — `searchParamsCache` on server, `useQueryStates` on client, use `getSortingStateParser` for sort (same parser as `useDataTable`)
-- **Icons** — only import from `@/components/icons`, never from `@tabler/icons-react` directly
-- **Forms** — use `useAppForm` + `useFormFields<T>()` from `@/components/ui/tanstack-form`
-- **Page headers** — use `PageContainer` props (`pageTitle`, `pageDescription`, `pageHeaderAction`), never import `<Heading>` manually
-- **Formatting** — single quotes, JSX single quotes, no trailing comma, 2-space indent
+- Localized dashboard pages live under `src/app/[locale]/dashboard`.
+- Server prefetch uses `server-queries.ts`; browser queries use `queries.ts`.
+- Client code calls `client.ts`; only Route Handlers and Server Components reach server-only `service.ts`.
+- Shared mutation options own and await cache invalidation. UI-only success effects belong on the individual `mutate` call.
+- nuqs owns URL state; use the shared sorting parser and `shallow: true`.
+- Import icons only from `@/components/icons`.
+- Use `useAppForm` and `useFormFields<T>()`.
+- Use `PageContainer` header props instead of importing `Heading`.
+- Use Bun 1.3.14 and run `bun run check` plus `bun run build` before delivery.

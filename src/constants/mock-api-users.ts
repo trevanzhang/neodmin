@@ -4,20 +4,9 @@
 
 import { faker } from '@faker-js/faker';
 import { matchSorter } from 'match-sorter';
+import type { User } from '@/features/users/api/types';
 
 export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-export type User = {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  status: string;
-  role: string;
-  created_at: string;
-  updated_at: string;
-};
 
 function generateRandomUserData(id: number): User {
   const roles = ['Developer', 'Designer', 'Manager', 'QA', 'DevOps', 'Product Owner'];
@@ -41,6 +30,7 @@ export const fakeUsers = {
   records: [] as User[],
 
   initialize() {
+    faker.seed(20_260_730);
     const sampleUsers: User[] = [];
     for (let i = 1; i <= 50; i++) {
       sampleUsers.push(generateRandomUserData(i));
@@ -68,9 +58,10 @@ export const fakeUsers = {
   async createUser(data: Omit<User, 'id' | 'created_at' | 'updated_at'>) {
     await delay(800);
 
+    const id = Math.max(0, ...this.records.map((user) => user.id)) + 1;
     const newUser: User = {
       ...data,
-      id: this.records.length + 1,
+      id,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     };
@@ -155,9 +146,13 @@ export const fakeUsers = {
           allUsers.sort((a, b) => {
             // Handle computed 'name' column
             const aVal =
-              id === 'name' ? `${a.first_name} ${a.last_name}` : (a as Record<string, unknown>)[id];
+              id === 'name'
+                ? `${a.first_name} ${a.last_name}`
+                : (a as unknown as Record<string, unknown>)[id];
             const bVal =
-              id === 'name' ? `${b.first_name} ${b.last_name}` : (b as Record<string, unknown>)[id];
+              id === 'name'
+                ? `${b.first_name} ${b.last_name}`
+                : (b as unknown as Record<string, unknown>)[id];
             if (typeof aVal === 'number' && typeof bVal === 'number') {
               return desc ? bVal - aVal : aVal - bVal;
             }

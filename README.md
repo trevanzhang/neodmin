@@ -1,238 +1,163 @@
-<h1 align="center">Admin Dashboard Template with Next.js &amp; Shadcn UI</h1>
+# Neodmin Dashboard Template
 
-<div align="center">Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript</div>
+A reusable admin dashboard foundation built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui on Base UI primitives.
 
-<div align="center">
-  <a href="https://dub.sh/shadcn-dashboard"><strong>View Demo</strong></a>
-</div>
+![Dashboard preview](/public/shadcn-dashboard.png)
 
-<br />
+## What is included
 
-<div align="center">
-  <img src="/public/shadcn-dashboard.png" alt="Shadcn Dashboard Cover" style="max-width: 100%; border-radius: 8px;" />
-</div>
+- Localized App Router pages under `src/app/[locale]`
+- Dashboard layout, analytics charts, data tables, and a command palette
+- Kanban board with drag-and-drop interactions
+- Chat interface with responsive conversation and message views
+- Notification center with local state
+- Form, icon, and React Query example pages
+- Ten built-in themes with a theme switcher
+- TanStack Query streaming SSR with `HydrationBoundary`, `useSuspenseQuery`, and local Suspense fallbacks
+- URL-synchronized table state with nuqs
+- TanStack Form and Zod validation
+- A server-only data-access layer separated from the browser HTTP client
+- Validated Route Handlers for the bundled Product and User demo APIs
+- A feature cleanup script with regression tests
+- Node.js and Bun production containers
 
-<br />
+The bundled Product and User data stores are in-memory demos. The structure is suitable as an application foundation, but production projects must replace the mock data layer, add their own authentication/authorization, and configure durable storage.
 
-<p align="center">
-  <a href="https://github.com/Kiranism/next-shadcn-dashboard-starter/stargazers"><img src="https://img.shields.io/github/stars/Kiranism/next-shadcn-dashboard-starter?style=social" alt="GitHub stars" /></a>
-  <a href="https://github.com/Kiranism/next-shadcn-dashboard-starter/network/members"><img src="https://img.shields.io/github/forks/Kiranism/next-shadcn-dashboard-starter?style=social" alt="Forks" /></a>
-  <a href="https://github.com/Kiranism/next-shadcn-dashboard-starter/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Kiranism/next-shadcn-dashboard-starter" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Next.js-16-black" alt="Next.js" />
-</p>
+## Stack
 
-## Overview
+- Next.js 16.2.6 and React 19.2.4
+- TypeScript 5.7 in strict mode
+- Tailwind CSS v4 and shadcn/ui
+- TanStack Query, Table, and Form
+- Zod, nuqs, Zustand, Recharts
+- OxLint and Oxfmt
+- Bun 1.3.14
 
-A free, open source (MIT) admin dashboard starter built with Next.js 16, shadcn/ui on Base UI primitives, TypeScript, and Tailwind CSS v4.
+## Project structure
 
-Every feature is a working, production-ready implementation, not static demo UI. Tables search, filter, sort, and paginate for real. Forms validate and mutate with cache invalidation.
-Clone it, strip what you don't need with the built-in cleanup script, and start building on patterns you'd write yourself. It works well as a base for SaaS apps, internal tools, and admin panels.
-
-### Why This Template
-
-Most dashboard templates are static demo boilerplates: screens that look finished but need rebuilding the moment you wire in real data. This starter takes the opposite approach:
-
-- **Everything actually works.** Data tables run end-to-end: server prefetch, client-side React Query cache, and URL-synced search, filtering, sorting, and pagination via nuqs. Forms are built from reusable, composable fields with Zod validation, including advanced patterns like multi-step and dialog/sheet forms, with real create/update mutations and cache invalidation on success.
-- **Industry-standard implementations.** The data layer follows the official TanStack Query SSR pattern (server prefetch + `HydrationBoundary` + `useSuspenseQuery`), typed end to end, organized in a feature-based structure with a clean API layer per feature. These are patterns you copy into production code as-is, not mockups you rebuild from scratch.
-- **Minimal by design.** Deliberately lean, with no bloated boilerplate, so you spend your time tweaking it to your use case, not deleting someone else's code. The built-in [cleanup script](#cleanup-script-start-minimal-in-60-seconds) strips any feature you don't need in under a minute.
-
-### Tech Stack
-
-- Framework - [Next.js 16](https://nextjs.org/16)
-- Language - [TypeScript](https://www.typescriptlang.org)
-- Styling - [Tailwind CSS v4](https://tailwindcss.com)
-- Components - [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com) primitives
-- Charts - [Recharts](https://recharts.org) • [Evil Charts](https://evilcharts.com/)
-- Schema validation - [Zod](https://zod.dev)
-- Data fetching - [TanStack React Query](https://tanstack.com/query)
-- State management - [Zustand](https://zustand-demo.pmnd.rs)
-- Search param state - [Nuqs](https://nuqs.47ng.com/)
-- Tables - [TanStack Data Tables](https://ui.shadcn.com/docs/components/data-table) • [Dice Table](https://www.diceui.com/docs/components/data-table)
-- Forms - [TanStack Form](https://tanstack.com/form) + [Zod](https://zod.dev)
-- Command+K interface - [kbar](https://kbar.vercel.app/)
-- Linter / Formatter - [OxLint](https://oxc.rs/docs/guide/usage/linter) • [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)
-- Pre-commit hooks - [Husky](https://typicode.github.io/husky/)
-- Themes - [tweakcn](https://tweakcn.com/)
-
-_Looking for a TanStack Start version? Here's the [repo](https://git.new/tanstack-start-dashboard)._
-
-## Features
-
-- Pre-built dashboard layout with sidebar, header, and content area
-- Analytics overview page with cards and charts
-- Data tables with React Query prefetch, client-side cache, search, filter, and pagination
-- Infobar component for tips, status messages, or contextual notes on any page
-- shadcn/ui components on Base UI primitives, styled with Tailwind CSS
-- Six-plus themes with a theme switcher
-- Feature-based folder structure
-- A starting point for SaaS dashboards, internal tools, and client admin panels
-
-## Use Cases
-
-A few things you can build with it:
-
-- SaaS admin dashboards
-- Internal tools and operations panels
-- Analytics dashboards
-- Client project admin panels
-- A boilerplate for new Next.js shadcn projects
-
-## Pages
-
-| Page                                                                                                                                                                  | Notes                                                                                                                                                                                |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Dashboard Overview](https://shadcn-dashboard.kiranism.dev/dashboard)                                                                                                 | Cards and Recharts graphs. Parallel routes give each section its own loading and error state.                                                                                       |
-| [Product List (Table)](https://shadcn-dashboard.kiranism.dev/dashboard/product)                                                                                       | TanStack Table plus React Query (server prefetch, client cache) with nuqs URL state for search, filter, and pagination. `shallow: true` keeps interactions on the client.           |
-| [Create Product Form](https://shadcn-dashboard.kiranism.dev/dashboard/product/new)                                                                                    | TanStack Form and Zod with `useMutation` for create and update. Cache is invalidated on success.                                                                                    |
-| [Users (Table)](https://shadcn-dashboard.kiranism.dev/dashboard/users)                                                                                                | Same setup as Products: React Query with nuqs, server prefetch, and client-side pagination and filtering.                                                                           |
-| [React Query Demo](https://shadcn-dashboard.kiranism.dev/dashboard/react-query)                                                                                       | A Pokemon API example showing the server prefetch, `HydrationBoundary`, and `useSuspenseQuery` pattern with client-side cache. |
-| [Kanban Board](https://shadcn-dashboard.kiranism.dev/dashboard/kanban)                                                                                                | Drag-and-drop task board built with dnd-kit and Zustand. Column sorting, priority badges, assignees, and due dates. |
-| [Chat](https://shadcn-dashboard.kiranism.dev/dashboard/chat)                                                                                                          | Messaging UI with a conversation list, message bubbles, quick replies, attachments, and an auto-reply demo. Multi-panel layout that works on mobile. |
-| [Notifications](https://shadcn-dashboard.kiranism.dev/dashboard/notifications)                                                                                        | Notification center with a header badge, popover preview, and a full page with All / Unread / Read tabs. Includes mark-as-read and mark-all-as-read. |
-| [Not Found](https://shadcn-dashboard.kiranism.dev/dashboard/notfound)                                                                                                 | A root-level not-found page.                                                                                                                                                        |
-
-## Folder Structure
-
-```plaintext
+```text
 src/
-├── app/                           # Next.js App Router directory
-│   ├── dashboard/                 # Dashboard route group
-│   │   ├── overview/              # Analytics with parallel routes
-│   │   ├── product/               # Product CRUD pages (React Query)
-│   │   ├── users/                 # Users table (React Query + nuqs)
-│   │   ├── react-query/           # React Query demo page
-│   │   ├── kanban/                # Task board page
-│   │   ├── chat/                  # Messaging page
-│   │   ├── notifications/         # Notifications page
-│   └── api/                       # API routes
-│
-├── components/                    # Shared components
-│   ├── ui/                        # UI primitives (buttons, inputs, dialogs, etc.)
-│   ├── layout/                    # Layout components (header, sidebar, etc.)
-│   ├── themes/                    # Theme system (selector, mode toggle, config)
-│   └── kbar/                      # Command+K interface
-│
-├── features/                      # Feature-based modules
-│   ├── overview/                  # Dashboard analytics (charts, cards)
-│   ├── products/                  # Product listing, form, tables (React Query)
-│   ├── users/                     # User management table (React Query)
-│   ├── react-query-demo/          # React Query demo (Pokemon API)
-│   ├── kanban/                    # Drag-drop task board
-│   ├── chat/                      # Messaging (conversations, bubbles, composer)
-│   ├── notifications/             # Notification center & store
-│
-├── lib/                           # Core utilities (query-client, searchparams, etc.)
-├── hooks/                         # Custom hooks
-├── config/                        # Navigation, infobar, data table config
-├── constants/                     # Mock data
-├── styles/                        # Global CSS & theme files
-│   └── themes/                    # Individual theme CSS files
-└── types/                         # TypeScript types
+├── app/
+│   ├── [locale]/dashboard/       # Localized dashboard pages
+│   └── api/                      # Validated Route Handlers
+├── components/                   # Shared UI, layout, form, and theme components
+├── features/
+│   ├── products/
+│   │   ├── api/
+│   │   │   ├── types.ts          # Shared contracts
+│   │   │   ├── schemas.ts        # Request/filter validation
+│   │   │   ├── service.ts        # Server-only data access
+│   │   │   ├── client.ts         # Browser HTTP client
+│   │   │   ├── server-queries.ts # RSC prefetch options
+│   │   │   ├── queries.ts        # Browser query options and keys
+│   │   │   └── mutations.ts      # Browser mutation options
+│   │   └── components/
+│   └── users/                    # Uses the same boundary
+├── constants/                    # Server-side demo stores
+└── lib/                          # API, query, URL-state, and general utilities
+
+scripts/
+├── cleanup.js
+├── cleanup.test.js
+└── cleanup-templates/
 ```
 
-## Getting Started
+## Getting started
 
-> [!NOTE]
-> This starter uses Next.js 16 (App Router) with React 19 and shadcn/ui. To run it locally:
+Requirements:
 
-Clone the repo:
-
-```
-git clone https://github.com/Kiranism/next-shadcn-dashboard-starter.git
-```
-
-- `bun install`
-- Copy the example env file: `cp env.example.txt .env.local`
-- Fill in the required variables in `.env.local`
-- `bun run dev`
-
-##### Environment variables
-
-See `env.example.txt` for the variables you need. They cover authentication and error tracking.
-
-The app should now be running at http://localhost:3000.
-
-> [!WARNING]
-> After cloning or forking, be careful when pulling the latest changes. Updates can cause merge conflicts.
-
----
-
-## Cleanup Script: Start Minimal in 60 Seconds
-
-Most starters make you hand-delete demo pages and rip out dependencies. This one ships with a cleanup script that removes the optional features you don't need (folders, files, dependencies, docs, and env entries), leaving a minimal base to build on. Run `--list` to see what's removable:
+- Bun 1.3.14 (pinned in `.bun-version` and `package.json`)
+- Node.js 22.20 or newer
 
 ```bash
-bun run cleanup --interactive    # interactive mode
-bun run cleanup --list           # see available features
-bun run cleanup --dry-run chat   # preview before removing
-bun run cleanup kanban chat      # remove specific features
+git clone <your-repository-url> neodmin
+cd neodmin
+bun install --frozen-lockfile
+Copy-Item env.example.txt .env.local
+bun run dev
 ```
 
-Run `bun run cleanup --help` for all options (with npm, pass flags after `--`: `npm run cleanup -- --list`). The replacement files it writes live in `scripts/cleanup-templates/` as real, typechecked code. When you're done, delete `scripts/cleanup.js`, `scripts/cleanup-templates/`, and the `cleanup` entry in `package.json`.
-
-## FAQ
-
-**Is it production ready?**
-Yes. Every feature is a complete, working implementation: authentication, CRUD flows, table search/filter/sort/pagination, and form validation with mutations all function end-to-end. It's a starting point for real applications, not a visual mockup.
-
-**Is it free for commercial use?**
-Yes. MIT-licensed and free for both personal and commercial projects: no paid tier, no license keys.
-
-**How do I remove demo pages or features I don't need?**
-Run `bun run cleanup --interactive` and pick what to strip, or `bun run cleanup --list` to see what can be removed.
-
-**Does it support Next.js 16, React 19, and Tailwind CSS v4?**
-Yes. The template is built on Next.js 16 (App Router), React 19, and Tailwind CSS v4, with shadcn/ui on Base UI primitives, and is actively maintained to track new releases.
-
-**Can I use npm instead of Bun?**
-Yes. Bun is preferred, but npm works too, and the repo even ships both Node.js and Bun Dockerfiles for deployment.
-
-## Deploy
-
-The project includes Dockerfiles (`Dockerfile` for Node.js, `Dockerfile.bun` for Bun) that use standalone output mode. For other options, see the [Next.js deployment docs](https://nextjs.org/docs/app/getting-started/deploying).
-
-### Docker
-
-Build the image:
+On macOS or Linux, replace the copy command with:
 
 ```bash
-# Node.js
-docker build \
-  -t shadcn-dashboard .
-
-# OR Bun
-docker build -f Dockerfile.bun \
-  -t shadcn-dashboard .
+cp env.example.txt .env.local
 ```
 
-Run the container:
+The application is available at `http://localhost:3000`.
+
+## Data-access boundary
+
+Browser components never import the mock store or server service:
+
+```text
+Client component -> client.ts -> /api route -> service.ts -> data store
+Server component -> server-queries.ts -> service.ts -> data store
+```
+
+Route Handlers validate IDs, query parameters, content type, and JSON payloads before calling the service. Demo mutations are allowed in development. Production rejects demo `POST`, `PUT`, and `DELETE` requests unless `ALLOW_DEMO_MUTATIONS=true` is explicitly set.
+
+When replacing the demo backend:
+
+1. Keep contracts in `types.ts` and validation in `schemas.ts`.
+2. Replace the implementation behind `service.ts`.
+3. Keep browser code behind `client.ts` and Route Handlers.
+4. Add real authentication and authorization checks at the server boundary.
+
+## Mutation callbacks
+
+Shared mutation options own cache invalidation. Component-specific UI effects belong to the individual `mutate`/`mutateAsync` call so they do not replace the shared `onSuccess` callback.
+
+## Cleanup
+
+The cleanup script understands localized routes, skips features that are already absent, and supports dry runs.
 
 ```bash
-docker run -d -p 3000:3000 \
-  --restart unless-stopped \
-  --name shadcn-dashboard \
-  shadcn-dashboard
+bun run cleanup --list
+bun run cleanup --interactive
+bun run cleanup --dry-run chat
+bun run cleanup kanban chat notifications
+bun run test
 ```
 
-### Support
+Run cleanup from a Git repository with at least one commit. Review a dry run before removing features. The script updates source files, dependencies, navigation, messages, and its localized replacement templates together.
 
-If this template saved you some time, a star is appreciated. You can also [buy me a coffee](https://buymeacoffee.com/kir4n) if you'd like.
+## Quality checks
 
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow?style=flat-square&logo=buymeacoffee)](https://buymeacoffee.com/kir4n)
+```bash
+bun run format:check
+bun run lint:strict
+bun run typecheck
+bun run test
+bun run build
 
-<!--
+# The same non-build checks in one command
+bun run check
+```
 
-SEO keywords:
+GitHub Actions runs `bun run check` and `bun run build` for pushes and pull requests. The pre-push hook runs the same gate locally.
 
-open source admin dashboard, nextjs admin dashboard, nextjs dashboard template,
+## Environment variables
 
-shadcn ui dashboard, admin dashboard starter, next.js 16, typescript dashboard,
+Copy `env.example.txt` to `.env.local`.
 
-dashboard ui template, nextjs shadcn admin panel, react admin dashboard,
+| Variable               | Purpose                                                                    |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `BUILD_STANDALONE`     | Enables Next.js standalone output for Docker or self-hosting               |
+| `ALLOW_DEMO_MUTATIONS` | Opts a production demo into in-memory Product/User mutation endpoints      |
 
-tailwind css admin dashboard, production ready admin dashboard template,
+Do not enable demo mutations for a real application.
 
-free react admin dashboard, nextjs 16 dashboard starter, working crud dashboard
+## Docker
 
--->
+Both images resolve dependencies with the pinned Bun release. `Dockerfile` uses Node.js for the production runtime; `Dockerfile.bun` uses Bun throughout.
 
+```bash
+docker build -t neodmin .
+docker build -f Dockerfile.bun -t neodmin-bun .
+
+docker run --rm -p 3000:3000 neodmin
+```
+
+## License
+
+See [LICENSE](./LICENSE).

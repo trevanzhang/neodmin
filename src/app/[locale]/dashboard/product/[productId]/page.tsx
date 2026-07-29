@@ -1,10 +1,13 @@
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { getQueryClient } from '@/lib/query-client';
-import { productByIdOptions } from '@/features/products/api/queries';
+import { productByIdServerOptions } from '@/features/products/api/server-queries';
 import PageContainer from '@/components/layout/page-container';
 import ProductViewPage from '@/features/products/components/product-view-page';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import FormCardSkeleton from '@/components/form-card-skeleton';
+import { notFound } from 'next/navigation';
 
 export async function generateMetadata({
   params
@@ -25,14 +28,18 @@ export default async function Page(props: PageProps) {
   const queryClient = getQueryClient();
 
   if (params.productId !== 'new') {
-    void queryClient.prefetchQuery(productByIdOptions(Number(params.productId)));
+    const productId = Number(params.productId);
+    if (!Number.isInteger(productId) || productId <= 0) notFound();
+    void queryClient.prefetchQuery(productByIdServerOptions(productId));
   }
 
   return (
     <PageContainer>
       <div className='flex-1 space-y-4'>
         <HydrationBoundary state={dehydrate(queryClient)}>
-          <ProductViewPage productId={params.productId} />
+          <Suspense fallback={<FormCardSkeleton />}>
+            <ProductViewPage productId={params.productId} />
+          </Suspense>
         </HydrationBoundary>
       </div>
     </PageContainer>

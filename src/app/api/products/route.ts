@@ -15,31 +15,29 @@
 // Current: Mock (in-memory fake data for demo/prototyping)
 // ============================================================
 
-import { fakeProducts } from '@/constants/mock-api';
+import { createProduct, getProducts } from '@/features/products/api/service';
+import {
+  productFiltersSchema,
+  productMutationPayloadSchema
+} from '@/features/products/api/schemas';
+import { parseJsonBody, parseSearchParams, requireDemoMutationAccess } from '@/lib/api-route';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
+  const parsed = parseSearchParams(request.nextUrl.searchParams, productFiltersSchema);
+  if (!parsed.success) return parsed.response;
 
-  const page = Number(searchParams.get('page') ?? 1);
-  const limit = Number(searchParams.get('limit') ?? 10);
-  const categories = searchParams.get('categories') ?? undefined;
-  const search = searchParams.get('search') ?? undefined;
-  const sort = searchParams.get('sort') ?? undefined;
-
-  const data = await fakeProducts.getProducts({
-    page,
-    limit,
-    categories,
-    search,
-    sort
-  });
-
+  const data = await getProducts(parsed.data);
   return NextResponse.json(data);
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const data = await fakeProducts.createProduct(body);
+  const denied = requireDemoMutationAccess();
+  if (denied) return denied;
+
+  const parsed = await parseJsonBody(request, productMutationPayloadSchema);
+  if (!parsed.success) return parsed.response;
+
+  const data = await createProduct(parsed.data);
   return NextResponse.json(data, { status: 201 });
 }

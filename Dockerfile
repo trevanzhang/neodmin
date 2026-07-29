@@ -2,14 +2,16 @@
 # Stage 1: Install dependencies
 # ============================================
 
-ARG NODE_VERSION=22-slim
+ARG NODE_VERSION=22.20.0-slim
+ARG BUN_VERSION=1.3.14
 
 FROM node:${NODE_VERSION} AS dependencies
+ARG BUN_VERSION
 
 WORKDIR /app
 
 # Install bun to use bun.lock for dependency resolution
-RUN npm install -g bun
+RUN npm install -g bun@${BUN_VERSION}
 
 # Copy package-related files to leverage Docker cache
 COPY package.json bun.lock* ./
@@ -23,8 +25,11 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 # ============================================
 
 FROM node:${NODE_VERSION} AS builder
+ARG BUN_VERSION
 
 WORKDIR /app
+
+RUN npm install -g bun@${BUN_VERSION}
 
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
@@ -36,7 +41,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 ENV BUILD_STANDALONE=true
 
-RUN npm run build
+RUN bun run build
 
 # ============================================
 # Stage 3: Production runner

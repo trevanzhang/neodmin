@@ -29,10 +29,6 @@ export function CellAction({ data }: CellActionProps) {
 
   const deleteMutation = useMutation({
     ...deleteUserMutation,
-    onSuccess: () => {
-      toast.success(t('toastDeleted'));
-      setDeleteOpen(false);
-    },
     onError: () => {
       toast.error(t('toastDeleteFailed'));
     }
@@ -43,7 +39,14 @@ export function CellAction({ data }: CellActionProps) {
       <AlertModal
         isOpen={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        onConfirm={() => deleteMutation.mutate(data.id)}
+        onConfirm={() =>
+          deleteMutation.mutate(data.id, {
+            onSuccess: () => {
+              toast.success(t('toastDeleted'));
+              setDeleteOpen(false);
+            }
+          })
+        }
         loading={deleteMutation.isPending}
       />
       <UserFormSheet user={data} open={editOpen} onOpenChange={setEditOpen} />

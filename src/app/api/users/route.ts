@@ -15,31 +15,26 @@
 // Current: Mock (in-memory fake data for demo/prototyping)
 // ============================================================
 
-import { fakeUsers } from '@/constants/mock-api-users';
+import { createUser, getUsers } from '@/features/users/api/service';
+import { userFiltersSchema, userMutationPayloadSchema } from '@/features/users/api/schemas';
+import { parseJsonBody, parseSearchParams, requireDemoMutationAccess } from '@/lib/api-route';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = request.nextUrl;
+  const parsed = parseSearchParams(request.nextUrl.searchParams, userFiltersSchema);
+  if (!parsed.success) return parsed.response;
 
-  const page = Number(searchParams.get('page') ?? 1);
-  const limit = Number(searchParams.get('limit') ?? 10);
-  const roles = searchParams.get('roles') ?? undefined;
-  const search = searchParams.get('search') ?? undefined;
-  const sort = searchParams.get('sort') ?? undefined;
-
-  const data = await fakeUsers.getUsers({
-    page,
-    limit,
-    roles,
-    search,
-    sort
-  });
-
+  const data = await getUsers(parsed.data);
   return NextResponse.json(data);
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const data = await fakeUsers.createUser(body);
+  const denied = requireDemoMutationAccess();
+  if (denied) return denied;
+
+  const parsed = await parseJsonBody(request, userMutationPayloadSchema);
+  if (!parsed.success) return parsed.response;
+
+  const data = await createUser(parsed.data);
   return NextResponse.json(data, { status: 201 });
 }

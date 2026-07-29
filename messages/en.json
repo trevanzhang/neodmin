@@ -111,8 +111,6 @@
     "toastCreateFailed": "Failed to create product",
     "toastUpdated": "Product updated successfully",
     "toastUpdateFailed": "Failed to update product",
-    "formImage": "Product Image",
-    "formImageDesc": "Upload a product image",
     "formName": "Product Name",
     "formNamePlaceholder": "Enter product name",
     "formNameError": "Product name must be at least 2 characters.",

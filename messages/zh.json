@@ -111,8 +111,6 @@
     "toastCreateFailed": "创建产品失败",
     "toastUpdated": "产品更新成功",
     "toastUpdateFailed": "更新产品失败",
-    "formImage": "产品图片",
-    "formImageDesc": "上传产品图片",
     "formName": "产品名称",
     "formNamePlaceholder": "输入产品名称",
     "formNameError": "产品名称至少 2 个字符。",

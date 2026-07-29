@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAppForm, useFormFields } from '@/components/ui/tanstack-form';
 import { Button } from '@/components/ui/button';
 import {
@@ -47,20 +47,11 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 
   const createMutation = useMutation({
     ...createUserMutation,
-    onSuccess: () => {
-      toast.success(t('toastCreated'));
-      onOpenChange(false);
-      form.reset();
-    },
     onError: () => toast.error(t('toastCreateFailed'))
   });
 
   const updateMutation = useMutation({
     ...updateUserMutation,
-    onSuccess: () => {
-      toast.success(t('toastUpdated'));
-      onOpenChange(false);
-    },
     onError: () => toast.error(t('toastUpdateFailed'))
   });
 
@@ -79,11 +70,20 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
     onSubmit: async ({ value }) => {
       if (isEdit) {
         await updateMutation.mutateAsync({ id: user.id, values: value });
+        toast.success(t('toastUpdated'));
       } else {
         await createMutation.mutateAsync(value);
+        toast.success(t('toastCreated'));
       }
+      onOpenChange(false);
     }
   });
+
+  useEffect(() => {
+    if (!open && !isEdit) {
+      form.reset();
+    }
+  }, [form, isEdit, open]);
 
   const { FormTextField, FormSelectField } = useFormFields<UserFormValues>();
 

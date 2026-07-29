@@ -1,7 +1,7 @@
 'use client';
 import { Badge } from '@/components/ui/badge';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
-import type { Product } from '../../api/types';
+import { PRODUCT_CATEGORIES, type Product } from '../../api/types';
 import { Column, ColumnDef } from '@tanstack/react-table';
 import { Icons } from '@/components/icons';
 import Image from 'next/image';
@@ -52,13 +52,12 @@ export function useProductColumns(): ColumnDef<Product>[] {
         <DataTableColumnHeader column={column} title={t('colCategory')} />
       ),
       cell: ({ cell }) => {
-        const status = cell.getValue<Product['category']>();
-        const Icon = status === 'active' ? Icons.circleCheck : Icons.xCircle;
+        const category = cell.getValue<Product['category']>();
 
         return (
           <Badge variant='outline' className='capitalize'>
-            <Icon />
-            {status}
+            <Icons.product />
+            {category}
           </Badge>
         );
       },
@@ -66,16 +65,10 @@ export function useProductColumns(): ColumnDef<Product>[] {
       meta: {
         label: t('colCategory'),
         variant: 'multiSelect',
-        options: [
-          { value: 'Electronics', label: t('categories.Electronics') },
-          { value: 'Furniture', label: t('categories.Furniture') },
-          { value: 'Clothing', label: t('categories.Clothing') },
-          { value: 'Toys', label: t('categories.Toys') },
-          { value: 'Groceries', label: t('categories.Groceries') },
-          { value: 'Books', label: t('categories.Books') },
-          { value: 'Jewelry', label: t('categories.Jewelry') },
-          { value: 'Beauty Products', label: t('categories.Beauty Products') }
-        ]
+        options: PRODUCT_CATEGORIES.map((category) => ({
+          value: category,
+          label: t(`categories.${category}`)
+        }))
       }
     },
     {

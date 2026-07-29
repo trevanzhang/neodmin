@@ -1,153 +1,94 @@
-# TanStack Query Abstractions (v5)
+# TanStack Query abstractions
 
-The core insight: **`queryOptions` and `mutationOptions` are the right abstraction — not custom hooks.**
+Use TanStack Query option objects as the reusable layer. Keep server and browser query functions separate so server-only modules cannot enter a client bundle.
 
----
+## Query keys
 
-## Query Abstraction
+```tsx
+export const invoiceKeys = {
+  all: ['invoices'] as const,
+  list: (filters: InvoiceFilters) =>
+    [...invoiceKeys.all, 'list', filters] as const,
+  detail: (id: number) => [...invoiceKeys.all, 'detail', id] as const
+};
+```
 
-### The Pattern
+## Browser query options
 
-```ts
-// queries/invoice.ts
+`queries.ts` imports from `client.ts`.
+
+```tsx
 import { queryOptions } from '@tanstack/react-query';
+import { getInvoices } from './client';
 
-export function invoiceOptions(id: number) {
+export function invoicesQueryOptions(filters: InvoiceFilters) {
   return queryOptions({
-    queryKey: ['invoice', id],
-    queryFn: () => fetchInvoice(id)
-  });
-}
-
-export function invoiceListOptions(filters: InvoiceFilters) {
-  return queryOptions({
-    queryKey: ['invoices', filters],
-    queryFn: () => fetchInvoices(filters),
-    staleTime: 30_000
+    queryKey: invoiceKeys.list(filters),
+    queryFn: () => getInvoices(filters),
+    staleTime: 60_000
   });
 }
 ```
 
-### Usage — always compose at the call site
+## Server query options
 
-```ts
-// basic
-const { data } = useQuery(invoiceOptions(id));
+`server-queries.ts` imports from the server-only `service.ts`. It reuses the same key factory so dehydrated server state matches browser queries.
 
-// with suspense — same options, different hook
-const { data } = useSuspenseQuery(invoiceOptions(id));
+```tsx
+import { queryOptions } from '@tanstack/react-query';
+import { getInvoices } from './service';
+import { invoiceKeys } from './queries';
 
-// with extra options spread on top — full type inference, no TS pain
-const { data } = useQuery({
-  ...invoiceOptions(id),
-  select: (invoice) => invoice.createdAt, // data infers as string | undefined
-  enabled: !!id
-});
-
-// prefetch in a route loader (works outside React — this is why hooks are wrong)
-await queryClient.prefetchQuery(invoiceOptions(id));
-
-// read from cache imperatively — queryKey is typed via DataTag symbol
-const invoice = queryClient.getQueryData(invoiceOptions(id).queryKey);
-
-// invalidate
-queryClient.invalidateQueries({ queryKey: invoiceOptions(id).queryKey });
-```
-
-### Why NOT a custom hook
-
-Custom hooks like `useInvoice(id)` have three critical problems:
-
-1. **Hooks only work in components/hooks** — but queries are now used in route loaders, server prefetching, event handlers, and server components. `queryOptions` is just a plain function — works anywhere.
-2. **They share logic, not configuration** — what you actually want to share is the `queryKey` + `queryFn` config. Hooks are the wrong primitive for that.
-3. **They lock you to one hook** — you can't use `useInvoice()` with `useSuspenseQuery`, `useQueries`, or imperative `queryClient` methods.
-
-### Why NOT `UseQueryOptions` type directly
-
-```ts
-// BAD — data becomes unknown
-function useInvoice(id: number, options?: Partial<UseQueryOptions>) { ... }
-
-// STILL BAD — select breaks with TS error
-function useInvoice(id: number, options?: Partial<UseQueryOptions<Invoice>>) { ... }
-// select: (invoice) => invoice.createdAt
-// Error: Type 'string' is not assignable to type 'Invoice'
-```
-
-`queryOptions` solves this via a `DataTag` symbol on the queryKey — full inference, zero manual generics.
-
-### Custom hooks are still fine on top
-
-If a component always uses the same composition, a hook is fine — but build it _on top of_ `queryOptions`:
-
-```ts
-// OK — hook built on queryOptions
-function useInvoice(id: number) {
-  return useQuery(invoiceOptions(id));
-}
-
-// OK — hook that adds per-feature defaults
-function useInvoiceWithSuspense(id: number) {
-  return useSuspenseQuery(invoiceOptions(id));
+export function invoicesServerQueryOptions(filters: InvoiceFilters) {
+  return queryOptions({
+    queryKey: invoiceKeys.list(filters),
+    queryFn: () => getInvoices(filters),
+    staleTime: 60_000
+  });
 }
 ```
 
----
+Server Components prefetch the server options, dehydrate the cache, and render a browser consumer using the browser options.
 
-## Mutation Abstraction
+## Mutation options
 
-### The Pattern
+`mutations.ts` imports browser operations from `client.ts`. Shared callbacks own required data effects and return their Promise:
 
-```ts
-// mutations/invoice.ts
+```tsx
 import { mutationOptions } from '@tanstack/react-query';
 import { getQueryClient } from '@/lib/query-client';
+import { createInvoice } from './client';
+import { invoiceKeys } from './queries';
 
 export const createInvoiceMutation = mutationOptions({
-  mutationFn: (data: CreateInvoiceInput) => createInvoice(data),
-  onSuccess: () => {
-    getQueryClient().invalidateQueries({ queryKey: ['invoices'] });
-  }
-});
-
-export const updateInvoiceMutation = mutationOptions({
-  mutationFn: ({ id, ...data }: UpdateInvoiceInput) => updateInvoice(id, data),
-  onSuccess: (updated) => {
-    const qc = getQueryClient();
-    qc.setQueryData(invoiceOptions(updated.id).queryKey, updated);
-    qc.invalidateQueries({ queryKey: ['invoices'] });
-  }
+  mutationFn: createInvoice,
+  onSuccess: () =>
+    getQueryClient().invalidateQueries({ queryKey: invoiceKeys.all })
 });
 ```
 
-> **Note on queryClient**: Import `getQueryClient()` directly — do NOT pass `queryClient` as a function argument. The `getQueryClient()` pattern handles both SSR (fresh per request) and client (singleton) correctly.
+Use the options directly:
 
-### Usage
+```tsx
+const mutation = useMutation(createInvoiceMutation);
+```
 
-```ts
-// basic
-const { mutate } = useMutation(createInvoiceMutation);
+Attach view-specific effects to the individual mutation call:
 
-// composed — add per-usage callbacks on top
-const { mutate } = useMutation({
-  ...createInvoiceMutation,
-  onError: (err) => toast.error(err.message),
-  onSuccess: (data) => {
-    // this runs AFTER the shared onSuccess above
-    router.push(`/invoices/${data.id}`);
-  }
+```tsx
+mutation.mutate(input, {
+  onError: (error) => toast.error(error.message),
+  onSuccess: (invoice) => router.push(`/invoices/${invoice.id}`)
 });
 ```
 
----
+Do not spread the base options into `useMutation` and define a second `onSuccess`; that replaces the shared callback instead of composing it.
 
-## Rules Summary
+## Rules
 
-| Rule                                                          | Reason                                                                 |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Use `queryOptions()` not custom hooks as the base abstraction | Works everywhere — loaders, server, imperative calls                   |
-| Keep options factories lean — no extra config params          | Best abstractions are not configurable                                 |
-| Compose extra options at the call site via spread             | Full TS inference without manual generics                              |
-| Import `getQueryClient()` in mutation files                   | Handles SSR/client correctly without prop drilling                     |
-| Co-locate `queryKey` inside `queryOptions`                    | Typed key reuse in `invalidateQueries`, `setQueryData`, `getQueryData` |
-| Custom hooks are fine — but built ON TOP of `queryOptions`    | Hooks for component convenience, `queryOptions` for sharing config     |
+- Query keys are shared between browser and server option files.
+- Browser options never import a server service.
+- Server option files never enter a client component.
+- Shared mutation callbacks return/await invalidation.
+- Call-level callbacks handle toast, navigation, and sheet/dialog state.
+- Custom hooks may wrap options for component convenience, but options remain the reusable base.

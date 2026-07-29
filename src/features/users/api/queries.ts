@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { getUsers } from './service';
+import { getUsers } from './client';
 import type { User, UserFilters } from './types';
 
 export type { User };

@@ -29,10 +29,6 @@ export function CellAction({ data }: CellActionProps) {
 
   const deleteMutation = useMutation({
     ...deleteProductMutation,
-    onSuccess: () => {
-      toast.success(t('toastDeleted'));
-      setOpen(false);
-    },
     onError: () => {
       toast.error(t('toastDeleteFailed'));
     }
@@ -43,7 +39,14 @@ export function CellAction({ data }: CellActionProps) {
       <AlertModal
         isOpen={open}
         onClose={() => setOpen(false)}
-        onConfirm={() => deleteMutation.mutate(data.id)}
+        onConfirm={() =>
+          deleteMutation.mutate(data.id, {
+            onSuccess: () => {
+              toast.success(t('toastDeleted'));
+              setOpen(false);
+            }
+          })
+        }
         loading={deleteMutation.isPending}
       />
       <DropdownMenu modal={false}>
