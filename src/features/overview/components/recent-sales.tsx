@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
+import { getTranslations } from 'next-intl/server';
 
 const salesData = [
   {
@@ -39,12 +40,13 @@ const salesData = [
   }
 ];
 
-export function RecentSales() {
+export async function RecentSales() {
+  const t = await getTranslations('Overview');
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Recent Sales</CardTitle>
-        <CardDescription>You made 265 sales this month.</CardDescription>
+        <CardTitle>{t('recentSalesTitle')}</CardTitle>
+        <CardDescription>{t('recentSalesDesc')}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className='space-y-8'>

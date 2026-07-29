@@ -1,5 +1,7 @@
+'use client';
 import { type Table as TanstackTable, flexRender } from '@tanstack/react-table';
 import type * as React from 'react';
+import { useTranslations } from 'next-intl';
 
 import { DataTablePagination } from '@/components/ui/table/data-table-pagination';
 import {
@@ -19,6 +21,7 @@ interface DataTableProps<TData> extends React.ComponentProps<'div'> {
 }
 
 export function DataTable<TData>({ table, actionBar, children }: DataTableProps<TData>) {
+  const t = useTranslations('Table');
   return (
     <div className='flex flex-1 flex-col space-y-4'>
       {children}
@@ -64,7 +67,7 @@ export function DataTable<TData>({ table, actionBar, children }: DataTableProps<
                 ) : (
                   <TableRow>
                     <TableCell colSpan={table.getAllColumns().length} className='h-24 text-center'>
-                      No results.
+                      {t('noResults')}
                     </TableCell>
                   </TableRow>
                 )}

@@ -1,5 +1,7 @@
+'use client';
 import type { Table } from '@tanstack/react-table';
 import { Icons } from '@/components/icons';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -22,6 +24,10 @@ export function DataTablePagination<TData>({
   className,
   ...props
 }: DataTablePaginationProps<TData>) {
+  const t = useTranslations('Table');
+  const selectedCount = table.getFilteredSelectedRowModel().rows.length;
+  const totalCount = table.getFilteredRowModel().rows.length;
+
   return (
     <div
       className={cn(
@@ -31,18 +37,13 @@ export function DataTablePagination<TData>({
       {...props}
     >
       <div className='text-muted-foreground text-sm whitespace-nowrap'>
-        {table.getFilteredSelectedRowModel().rows.length > 0 ? (
-          <>
-            {table.getFilteredSelectedRowModel().rows.length} of{' '}
-            {table.getFilteredRowModel().rows.length} row(s) selected.
-          </>
-        ) : (
-          <>{table.getFilteredRowModel().rows.length} row(s) total.</>
-        )}
+        {selectedCount > 0
+          ? t('rowsSelected', { selected: selectedCount, total: totalCount })
+          : t('rowsTotal', { total: totalCount })}
       </div>
       <div className='flex items-center gap-2 sm:gap-6 lg:gap-8'>
         <div className='hidden items-center space-x-2 sm:flex'>
-          <p className='text-sm font-medium whitespace-nowrap'>Rows per page</p>
+          <p className='text-sm font-medium whitespace-nowrap'>{t('rowsPerPage')}</p>
           <Select
             value={`${table.getState().pagination.pageSize}`}
             onValueChange={(value) => {
@@ -62,11 +63,14 @@ export function DataTablePagination<TData>({
           </Select>
         </div>
         <div className='flex items-center justify-center text-sm font-medium whitespace-nowrap'>
-          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+          {t('pageOf', {
+            page: table.getState().pagination.pageIndex + 1,
+            totalPages: table.getPageCount()
+          })}
         </div>
         <div className='flex items-center space-x-1'>
           <Button
-            aria-label='Go to first page'
+            aria-label={t('firstPage')}
             variant='outline'
             size='icon'
             className='hidden size-8 lg:flex'
@@ -76,7 +80,7 @@ export function DataTablePagination<TData>({
             <Icons.chevronsLeft />
           </Button>
           <Button
-            aria-label='Go to previous page'
+            aria-label={t('previousPage')}
             variant='outline'
             size='icon'
             className='size-8'
@@ -86,7 +90,7 @@ export function DataTablePagination<TData>({
             <Icons.chevronLeft />
           </Button>
           <Button
-            aria-label='Go to next page'
+            aria-label={t('nextPage')}
             variant='outline'
             size='icon'
             className='size-8'
@@ -96,7 +100,7 @@ export function DataTablePagination<TData>({
             <Icons.chevronRight />
           </Button>
           <Button
-            aria-label='Go to last page'
+            aria-label={t('lastPage')}
             variant='outline'
             size='icon'
             className='hidden size-8 lg:flex'

@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/chart';
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
+import { useTranslations } from 'next-intl';
 
 const chartData = [
   { browser: 'chrome', visitors: 275, fill: 'var(--color-chrome)' },
@@ -20,44 +21,45 @@ const chartData = [
   { browser: 'other', visitors: 90, fill: 'var(--color-other)' }
 ];
 
-const chartConfig = {
-  visitors: {
-    label: 'Visitors'
-  },
-  chrome: {
-    label: 'Chrome',
-    color: 'var(--chart-1)'
-  },
-  safari: {
-    label: 'Safari',
-    color: 'var(--chart-2)'
-  },
-  firefox: {
-    label: 'Firefox',
-    color: 'var(--chart-3)'
-  },
-  edge: {
-    label: 'Edge',
-    color: 'var(--chart-4)'
-  },
-  other: {
-    label: 'Other',
-    color: 'var(--chart-5)'
-  }
-} satisfies ChartConfig;
-
 export function PieGraph() {
+  const t = useTranslations('Overview');
+  const chartConfig = {
+    visitors: {
+      label: t('visitors')
+    },
+    chrome: {
+      label: 'Chrome',
+      color: 'var(--chart-1)'
+    },
+    safari: {
+      label: 'Safari',
+      color: 'var(--chart-2)'
+    },
+    firefox: {
+      label: 'Firefox',
+      color: 'var(--chart-3)'
+    },
+    edge: {
+      label: 'Edge',
+      color: 'var(--chart-4)'
+    },
+    other: {
+      label: 'Other',
+      color: 'var(--chart-5)'
+    }
+  } satisfies ChartConfig;
+
   return (
     <Card className='flex h-full flex-col'>
       <CardHeader className='items-center pb-0'>
         <CardTitle>
-          Pie Chart
+          {t('pieChartTitle')}
           <Badge variant='outline'>
             <Icons.trendingUp />
             +5.2%
           </Badge>
         </CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardDescription>{t('pieChartDesc')}</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 items-center justify-center pb-0'>
         <ChartContainer

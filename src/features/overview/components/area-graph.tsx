@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/chart';
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 const chartData = [
@@ -28,29 +29,30 @@ const chartData = [
   { month: 'December', desktop: 271, mobile: 198 }
 ];
 
-const chartConfig = {
-  desktop: {
-    label: 'Desktop',
-    color: 'var(--chart-1)'
-  },
-  mobile: {
-    label: 'Mobile',
-    color: 'var(--chart-2)'
-  }
-} satisfies ChartConfig;
-
 export function AreaGraph() {
+  const t = useTranslations('Overview');
+  const chartConfig = {
+    desktop: {
+      label: t('desktop'),
+      color: 'var(--chart-1)'
+    },
+    mobile: {
+      label: t('mobile'),
+      color: 'var(--chart-2)'
+    }
+  } satisfies ChartConfig;
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          Dotted Area Chart
+          {t('areaChartTitle')}
           <Badge variant='outline'>
             <Icons.trendingUp />
             -5.2%
           </Badge>
         </CardTitle>
-        <CardDescription>Showing total visitors for the last 6 months</CardDescription>
+        <CardDescription>{t('areaChartDesc')}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>
