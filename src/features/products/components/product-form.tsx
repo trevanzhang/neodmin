@@ -7,10 +7,10 @@ import { createProductMutation, updateProductMutation } from '../api/mutations';
 import type { Product } from '../api/types';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import * as z from 'zod';
 import { productSchema, type ProductFormValues } from '@/features/products/schemas/product';
-import { categoryOptions } from '@/features/products/constants/product-options';
 
 export default function ProductForm({
   initialData,
@@ -20,27 +20,35 @@ export default function ProductForm({
   pageTitle: string;
 }) {
   const router = useRouter();
+  const t = useTranslations('Products');
   const isEdit = !!initialData;
+
+  const categoryOptions = [
+    { value: 'beauty', label: t('categories.Beauty Products') },
+    { value: 'electronics', label: t('categories.Electronics') },
+    { value: 'home', label: t('categories.Home & Garden') },
+    { value: 'sports', label: t('categories.Sports & Outdoors') }
+  ];
 
   const createMutation = useMutation({
     ...createProductMutation,
     onSuccess: () => {
-      toast.success('Product created successfully');
+      toast.success(t('toastCreated'));
       router.push('/dashboard/product');
     },
     onError: () => {
-      toast.error('Failed to create product');
+      toast.error(t('toastCreateFailed'));
     }
   });
 
   const updateMutation = useMutation({
     ...updateProductMutation,
     onSuccess: () => {
-      toast.success('Product updated successfully');
+      toast.success(t('toastUpdated'));
       router.push('/dashboard/product');
     },
     onError: () => {
-      toast.error('Failed to update product');
+      toast.error(t('toastUpdateFailed'));
     }
   });
 
@@ -84,8 +92,8 @@ export default function ProductForm({
           <form.Form className='space-y-8'>
             <FormFileUploadField
               name='image'
-              label='Product Image'
-              description='Upload a product image'
+              label={t('formImage')}
+              description={t('formImageDesc')}
               maxSize={5 * 1024 * 1024}
               maxFiles={4}
             />
@@ -93,56 +101,56 @@ export default function ProductForm({
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
               <FormTextField
                 name='name'
-                label='Product Name'
+                label={t('formName')}
                 required
-                placeholder='Enter product name'
+                placeholder={t('formNamePlaceholder')}
                 validators={{
-                  onBlur: z.string().min(2, 'Product name must be at least 2 characters.')
+                  onBlur: z.string().min(2, t('formNameError'))
                 }}
               />
 
               <FormSelectField
                 name='category'
-                label='Category'
+                label={t('formCategory')}
                 required
                 options={categoryOptions}
-                placeholder='Select category'
+                placeholder={t('formCategoryPlaceholder')}
                 validators={{
-                  onBlur: z.string().min(1, 'Please select a category')
+                  onBlur: z.string().min(1, t('formCategoryError'))
                 }}
               />
 
               <FormTextField
                 name='price'
-                label='Price'
+                label={t('formPrice')}
                 required
                 type='number'
                 min={0}
                 step={0.01}
-                placeholder='Enter price'
+                placeholder={t('formPricePlaceholder')}
                 validators={{
-                  onBlur: z.number({ message: 'Price is required' })
+                  onBlur: z.number({ message: t('formPriceError') })
                 }}
               />
             </div>
 
             <FormTextareaField
               name='description'
-              label='Description'
+              label={t('formDescription')}
               required
-              placeholder='Enter product description'
+              placeholder={t('formDescriptionPlaceholder')}
               maxLength={500}
               rows={4}
               validators={{
-                onBlur: z.string().min(10, 'Description must be at least 10 characters.')
+                onBlur: z.string().min(10, t('formDescriptionError'))
               }}
             />
 
             <div className='flex justify-end gap-2'>
               <Button type='button' variant='outline' onClick={() => router.back()}>
-                Back
+                {t('formBack')}
               </Button>
-              <form.SubmitButton>{isEdit ? 'Update Product' : 'Add Product'}</form.SubmitButton>
+              <form.SubmitButton>{isEdit ? t('formUpdate') : t('formAdd')}</form.SubmitButton>
             </div>
           </form.Form>
         </form.AppForm>

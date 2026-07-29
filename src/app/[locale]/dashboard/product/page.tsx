@@ -7,27 +7,40 @@ import { Icons } from '@/components/icons';
 import { Link } from '@/i18n/navigation';
 import { SearchParams } from 'nuqs/server';
 import { productInfoContent } from '@/config/infoconfig';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 
-export const metadata = {
-  title: 'Dashboard: Products'
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Products' });
+  return { title: t('metadataTitle') };
+}
 
-type pageProps = {
+type PageProps = {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<SearchParams>;
 };
 
-export default async function Page(props: pageProps) {
-  const searchParams = await props.searchParams;
-  searchParamsCache.parse(searchParams);
+export default async function Page({ params, searchParams }: PageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations('Products');
+
+  const sp = await searchParams;
+  searchParamsCache.parse(sp);
 
   return (
     <PageContainer
-      pageTitle='Products'
-      pageDescription='Manage products (React Query + nuqs table pattern.)'
+      pageTitle={t('pageTitle')}
+      pageDescription={t('pageDescription')}
       infoContent={productInfoContent}
       pageHeaderAction={
         <Link href='/dashboard/product/new' className={cn(buttonVariants(), 'text-xs md:text-sm')}>
-          <Icons.add className='mr-2 h-4 w-4' /> Add New
+          <Icons.add className='mr-2 h-4 w-4' /> {t('addNew')}
         </Link>
       }
     >

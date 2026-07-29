@@ -18,13 +18,7 @@ import type { User } from '../api/types';
 import { toast } from 'sonner';
 import * as z from 'zod';
 import { userSchema, type UserFormValues } from '../schemas/user';
-import { ROLE_OPTIONS } from './users-table/options';
-
-const STATUS_OPTIONS = [
-  { value: 'Active', label: 'Active' },
-  { value: 'Inactive', label: 'Inactive' },
-  { value: 'Invited', label: 'Invited' }
-];
+import { useTranslations } from 'next-intl';
 
 interface UserFormSheetProps {
   user?: User;
@@ -34,24 +28,40 @@ interface UserFormSheetProps {
 
 export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) {
   const isEdit = !!user;
+  const t = useTranslations('Users');
+
+  const roleOptions = [
+    { value: 'Developer', label: t('roles.Developer') },
+    { value: 'Designer', label: t('roles.Designer') },
+    { value: 'Manager', label: t('roles.Manager') },
+    { value: 'QA', label: t('roles.QA') },
+    { value: 'DevOps', label: t('roles.DevOps') },
+    { value: 'Product Owner', label: t('roles.Product Owner') }
+  ];
+
+  const statusOptions = [
+    { value: 'Active', label: t('statuses.Active') },
+    { value: 'Inactive', label: t('statuses.Inactive') },
+    { value: 'Invited', label: t('statuses.Invited') }
+  ];
 
   const createMutation = useMutation({
     ...createUserMutation,
     onSuccess: () => {
-      toast.success('User created successfully');
+      toast.success(t('toastCreated'));
       onOpenChange(false);
       form.reset();
     },
-    onError: () => toast.error('Failed to create user')
+    onError: () => toast.error(t('toastCreateFailed'))
   });
 
   const updateMutation = useMutation({
     ...updateUserMutation,
     onSuccess: () => {
-      toast.success('User updated successfully');
+      toast.success(t('toastUpdated'));
       onOpenChange(false);
     },
-    onError: () => toast.error('Failed to update user')
+    onError: () => toast.error(t('toastUpdateFailed'))
   });
 
   const form = useAppForm({
@@ -83,12 +93,8 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>{isEdit ? 'Edit User' : 'New User'}</SheetTitle>
-          <SheetDescription>
-            {isEdit
-              ? 'Update the user details below.'
-              : 'Fill in the details to create a new user.'}
-          </SheetDescription>
+          <SheetTitle>{isEdit ? t('editTitle') : t('newTitle')}</SheetTitle>
+          <SheetDescription>{isEdit ? t('editDesc') : t('newDesc')}</SheetDescription>
         </SheetHeader>
 
         <div className='flex-1 overflow-auto'>
@@ -97,65 +103,65 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
               <div className='grid grid-cols-2 gap-4'>
                 <FormTextField
                   name='first_name'
-                  label='First Name'
+                  label={t('formFirstName')}
                   required
                   placeholder='John'
                   validators={{
-                    onBlur: z.string().min(2, 'First name must be at least 2 characters')
+                    onBlur: z.string().min(2, t('formFirstNameError'))
                   }}
                 />
                 <FormTextField
                   name='last_name'
-                  label='Last Name'
+                  label={t('formLastName')}
                   required
                   placeholder='Doe'
                   validators={{
-                    onBlur: z.string().min(2, 'Last name must be at least 2 characters')
+                    onBlur: z.string().min(2, t('formLastNameError'))
                   }}
                 />
               </div>
 
               <FormTextField
                 name='email'
-                label='Email'
+                label={t('formEmail')}
                 required
                 type='email'
                 placeholder='john@example.com'
                 validators={{
-                  onBlur: z.string().email('Please enter a valid email')
+                  onBlur: z.string().email(t('formEmailError'))
                 }}
               />
 
               <FormTextField
                 name='phone'
-                label='Phone'
+                label={t('formPhone')}
                 required
                 type='tel'
                 placeholder='(555) 123-4567'
                 validators={{
-                  onBlur: z.string().min(1, 'Phone number is required')
+                  onBlur: z.string().min(1, t('formPhoneError'))
                 }}
               />
 
               <FormSelectField
                 name='role'
-                label='Role'
+                label={t('formRole')}
                 required
-                options={ROLE_OPTIONS}
-                placeholder='Select role'
+                options={roleOptions}
+                placeholder={t('formRolePlaceholder')}
                 validators={{
-                  onBlur: z.string().min(1, 'Please select a role')
+                  onBlur: z.string().min(1, t('formRoleError'))
                 }}
               />
 
               <FormSelectField
                 name='status'
-                label='Status'
+                label={t('formStatus')}
                 required
-                options={STATUS_OPTIONS}
-                placeholder='Select status'
+                options={statusOptions}
+                placeholder={t('formStatusPlaceholder')}
                 validators={{
-                  onBlur: z.string().min(1, 'Please select a status')
+                  onBlur: z.string().min(1, t('formStatusError'))
                 }}
               />
             </form.Form>
@@ -164,10 +170,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 
         <SheetFooter>
           <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('cancel')}
           </Button>
           <Button type='submit' form='user-form-sheet' isLoading={isPending}>
-            <Icons.check /> {isEdit ? 'Update User' : 'Create User'}
+            <Icons.check /> {isEdit ? t('formUpdate') : t('formCreate')}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -177,11 +183,12 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 
 export function UserFormSheetTrigger() {
   const [open, setOpen] = useState(false);
+  const t = useTranslations('Users');
 
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Icons.add className='mr-2 h-4 w-4' /> Add User
+        <Icons.add className='mr-2 h-4 w-4' /> {t('addUser')}
       </Button>
       <UserFormSheet open={open} onOpenChange={setOpen} />
     </>

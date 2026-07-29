@@ -3,15 +3,25 @@ import { getQueryClient } from '@/lib/query-client';
 import { productByIdOptions } from '@/features/products/api/queries';
 import PageContainer from '@/components/layout/page-container';
 import ProductViewPage from '@/features/products/components/product-view-page';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 
-export const metadata = {
-  title: 'Dashboard : Product View'
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string; productId: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Products' });
+  return { title: t('viewMetadata') };
+}
 
-type PageProps = { params: Promise<{ productId: string }> };
+type PageProps = { params: Promise<{ locale: string; productId: string }> };
 
 export default async function Page(props: PageProps) {
   const params = await props.params;
+  const { locale } = params;
+  setRequestLocale(locale);
   const queryClient = getQueryClient();
 
   if (params.productId !== 'new') {

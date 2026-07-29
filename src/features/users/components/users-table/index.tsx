@@ -7,11 +7,13 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { getSortingStateParser } from '@/lib/parsers';
 import { usersQueryOptions } from '../../api/queries';
-import { columns } from './columns';
-
-const columnIds = columns.map((c) => c.id).filter(Boolean) as string[];
+import { useUserColumns } from './columns';
 
 export function UsersTable() {
+  const columns = useUserColumns();
+  // columns 的可排序 id（与 columns 定义中的 id 对应）
+  const columnIds = ['name', 'role'];
+
   const [params] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),
