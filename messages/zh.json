@@ -1,0 +1,40 @@
+{
+  "Metadata": {
+    "title": "Shadcn Dashboard - Next.js 管理后台模板",
+    "titleTemplate": "%s | Shadcn Dashboard",
+    "description": "免费、开源的管理后台起点模板，基于 Next.js 16、shadcn/ui、Tailwind CSS 和 TypeScript 构建。"
+  },
+  "LocaleSwitcher": {
+    "label": "语言",
+    "en": "English",
+    "zh": "中文"
+  },
+  "Nav": {
+    "overview": "概览",
+    "elements": "组件",
+    "dashboard": "仪表盘",
+    "product": "产品",
+    "users": "用户",
+    "kanban": "看板",
+    "chat": "聊天",
+    "forms": "表单",
+    "basicForm": "基础表单",
+    "multiStepForm": "多步骤表单",
+    "sheetDialog": "弹窗与抽屉",
+    "advancedPatterns": "高级模式",
+    "reactQuery": "React Query",
+    "icons": "图标",
+    "account": "账户",
+    "notifications": "通知",
+    "login": "登录"
+  },
+  "Common": {
+    "signInPrompt": "登录以管理您的账户"
+  },
+  "NotFound": {
+    "title": "页面未找到",
+    "description": "抱歉，您访问的页面不存在或已被移动。",
+    "goBack": "返回上页",
+    "back": "返回仪表盘"
+  }
+}

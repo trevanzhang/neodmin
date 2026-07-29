@@ -5,7 +5,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Input } from '@/components/ui/input';
 import { buttonVariants } from '@/components/ui/button';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 const TABLER_ICONS_URL = 'https://tabler.io/icons';
 

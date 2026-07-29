@@ -1,0 +1,40 @@
+{
+  "Metadata": {
+    "title": "Shadcn Dashboard - Next.js Admin Dashboard Template",
+    "titleTemplate": "%s | Shadcn Dashboard",
+    "description": "Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript."
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "zh": "中文"
+  },
+  "Nav": {
+    "overview": "Overview",
+    "elements": "Elements",
+    "dashboard": "Dashboard",
+    "product": "Product",
+    "users": "Users",
+    "kanban": "Kanban",
+    "chat": "Chat",
+    "forms": "Forms",
+    "basicForm": "Basic Form",
+    "multiStepForm": "Multi-Step Form",
+    "sheetDialog": "Sheet & Dialog",
+    "advancedPatterns": "Advanced Patterns",
+    "reactQuery": "React Query",
+    "icons": "Icons",
+    "account": "Account",
+    "notifications": "Notifications",
+    "login": "Login"
+  },
+  "Common": {
+    "signInPrompt": "Sign in to manage your account"
+  },
+  "NotFound": {
+    "title": "Page Not Found",
+    "description": "Sorry, the page you are looking for doesn't exist or has been moved.",
+    "goBack": "Go back",
+    "back": "Back to Dashboard"
+  }
+}

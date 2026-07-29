@@ -18,7 +18,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { VariantProps, cva } from 'class-variance-authority';
 import { Icons } from '@/components/icons';
-import { usePathname } from 'next/navigation';
+import { usePathname } from '@/i18n/navigation';
 import * as React from 'react';
 
 const INFOBAR_WIDTH = '22rem';

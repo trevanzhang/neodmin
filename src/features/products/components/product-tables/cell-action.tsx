@@ -12,7 +12,7 @@ import {
 import { deleteProductMutation } from '../../api/mutations';
 import type { Product } from '../../api/types';
 import { Icons } from '@/components/icons';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';

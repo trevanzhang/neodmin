@@ -47,6 +47,7 @@ import {
   IconItalic,
   IconLayoutDashboard,
   IconLayoutKanban,
+  IconLanguage,
   IconLayoutSidebar,
   IconLoader2,
   IconLock,
@@ -94,6 +95,7 @@ export type Icon = React.ComponentType<IconProps>;
 
 export const Icons = {
   // General
+  language: IconLanguage,
   alertCircle: IconAlertCircle,
   warning: IconAlertTriangle,
   arrowRight: IconArrowRight,

@@ -1,7 +1,8 @@
 'use client';
 import { navGroups } from '@/config/nav-config';
 import { KBarAnimator, KBarPortal, KBarPositioner, KBarProvider, KBarSearch } from 'kbar';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import RenderResults from './render-result';
 import useThemeSwitching from './use-theme-switching';
@@ -9,10 +10,14 @@ import { useFilteredNavGroups } from '@/hooks/use-nav';
 
 export default function KBar({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const t = useTranslations();
   const filteredGroups = useFilteredNavGroups(navGroups);
 
   // These action are for the navigation
   const actions = useMemo(() => {
+    // 翻译 nav 标签：优先用 i18nKey，否则回退 title
+    const navLabel = (item: { title: string; i18nKey?: string }) =>
+      item.i18nKey ? t(item.i18nKey) : item.title;
     // Define navigateTo inside the useMemo callback to avoid dependency array issues
     const navigateTo = (url: string) => {
       router.push(url);
@@ -21,36 +26,40 @@ export default function KBar({ children }: { children: React.ReactNode }) {
     const allItems = filteredGroups.flatMap((group) => group.items);
 
     return allItems.flatMap((navItem) => {
+      const navItemLabel = navLabel(navItem);
       // Only include base action if the navItem has a real URL and is not just a container
       const baseAction =
         navItem.url !== '#'
           ? {
               id: `${navItem.title.toLowerCase()}Action`,
-              name: navItem.title,
+              name: navItemLabel,
               shortcut: navItem.shortcut,
-              keywords: navItem.title.toLowerCase(),
+              keywords: navItemLabel.toLowerCase(),
               section: 'Navigation',
-              subtitle: `Go to ${navItem.title}`,
+              subtitle: `Go to ${navItemLabel}`,
               perform: () => navigateTo(navItem.url)
             }
           : null;
 
       // Map child items into actions
       const childActions =
-        navItem.items?.map((childItem) => ({
-          id: `${childItem.title.toLowerCase()}Action`,
-          name: childItem.title,
-          shortcut: childItem.shortcut,
-          keywords: childItem.title.toLowerCase(),
-          section: navItem.title,
-          subtitle: `Go to ${childItem.title}`,
-          perform: () => navigateTo(childItem.url)
-        })) ?? [];
+        navItem.items?.map((childItem) => {
+          const childLabel = navLabel(childItem);
+          return {
+            id: `${childItem.title.toLowerCase()}Action`,
+            name: childLabel,
+            shortcut: childItem.shortcut,
+            keywords: childLabel.toLowerCase(),
+            section: navItemLabel,
+            subtitle: `Go to ${childLabel}`,
+            perform: () => navigateTo(childItem.url)
+          };
+        }) ?? [];
 
       // Return only valid actions (ignoring null base actions for containers)
       return baseAction ? [baseAction, ...childActions] : childActions;
     });
-  }, [router, filteredGroups]);
+  }, [router, t, filteredGroups]);
 
   return (
     <KBarProvider actions={actions}>

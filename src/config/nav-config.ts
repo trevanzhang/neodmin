@@ -6,39 +6,22 @@ import { NavGroup } from '@/types';
  * This configuration is used for both the sidebar navigation and Cmd+K bar.
  * Items are organized into groups, each rendered with a SidebarGroupLabel.
  *
+ * i18n: each item/group has an optional `i18nKey` pointing to a message key
+ * (e.g. 'nav.dashboard'). Renderers translate via `t(item.i18nKey)`, falling
+ * back to `title` when no key is present.
+ *
  * RBAC Access Control:
  * Each navigation item can have an `access` property that controls visibility
  * based on permissions, plans, features, roles, and organization context.
- *
- * Examples:
- *
- * 1. Require organization:
- *    access: { requireOrg: true }
- *
- * 2. Require specific permission:
- *    access: { requireOrg: true, permission: 'org:teams:manage' }
- *
- * 3. Require specific plan:
- *    access: { plan: 'pro' }
- *
- * 4. Require specific feature:
- *    access: { feature: 'premium_access' }
- *
- * 5. Require specific role:
- *    access: { role: 'admin' }
- *
- * 6. Multiple conditions (all must be true):
- *    access: { requireOrg: true, permission: 'org:teams:manage', plan: 'pro' }
- *
- * Note: The `visible` function is deprecated but still supported for backward compatibility.
- * Use the `access` property for new items.
  */
 export const navGroups: NavGroup[] = [
   {
     label: 'Overview',
+    i18nKey: 'Nav.overview',
     items: [
       {
         title: 'Dashboard',
+        i18nKey: 'Nav.dashboard',
         url: '/dashboard/overview',
         icon: 'dashboard',
         isActive: false,
@@ -47,6 +30,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'Product',
+        i18nKey: 'Nav.product',
         url: '/dashboard/product',
         icon: 'product',
         shortcut: ['p', 'p'],
@@ -55,6 +39,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'Users',
+        i18nKey: 'Nav.users',
         url: '/dashboard/users',
         icon: 'teams',
         shortcut: ['u', 'u'],
@@ -63,6 +48,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'Kanban',
+        i18nKey: 'Nav.kanban',
         url: '/dashboard/kanban',
         icon: 'kanban',
         shortcut: ['k', 'k'],
@@ -71,6 +57,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'Chat',
+        i18nKey: 'Nav.chat',
         url: '/dashboard/chat',
         icon: 'chat',
         shortcut: ['c', 'c'],
@@ -81,31 +68,37 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: 'Elements',
+    i18nKey: 'Nav.elements',
     items: [
       {
         title: 'Forms',
+        i18nKey: 'Nav.forms',
         url: '#',
         icon: 'forms',
         isActive: true,
         items: [
           {
             title: 'Basic Form',
+            i18nKey: 'Nav.basicForm',
             url: '/dashboard/forms/basic',
             icon: 'forms',
             shortcut: ['f', 'f']
           },
           {
             title: 'Multi-Step Form',
+            i18nKey: 'Nav.multiStepForm',
             url: '/dashboard/forms/multi-step',
             icon: 'forms'
           },
           {
             title: 'Sheet & Dialog',
+            i18nKey: 'Nav.sheetDialog',
             url: '/dashboard/forms/sheet-form',
             icon: 'forms'
           },
           {
             title: 'Advanced Patterns',
+            i18nKey: 'Nav.advancedPatterns',
             url: '/dashboard/forms/advanced',
             icon: 'forms'
           }
@@ -113,6 +106,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'React Query',
+        i18nKey: 'Nav.reactQuery',
         url: '/dashboard/react-query',
         icon: 'code',
         isActive: false,
@@ -120,6 +114,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'Icons',
+        i18nKey: 'Nav.icons',
         url: '/dashboard/elements/icons',
         icon: 'palette',
         isActive: false,
@@ -132,18 +127,21 @@ export const navGroups: NavGroup[] = [
     items: [
       {
         title: 'Account',
+        i18nKey: 'Nav.account',
         url: '#',
         icon: 'account',
         isActive: true,
         items: [
           {
             title: 'Notifications',
+            i18nKey: 'Nav.notifications',
             url: '/dashboard/notifications',
             icon: 'notification',
             shortcut: ['n', 'n']
           },
           {
             title: 'Login',
+            i18nKey: 'Nav.login',
             shortcut: ['l', 'l'],
             url: '/',
             icon: 'login'
