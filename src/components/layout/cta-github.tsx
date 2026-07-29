@@ -1,24 +1,21 @@
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
+import { cn } from '@/lib/utils';
 
 export default function CtaGithub() {
   return (
-    <Button
-      variant='ghost'
-      size='sm'
-      className='group hidden sm:flex'
-      nativeButton={false}
-      render={
-        <a
-          aria-label='View on GitHub'
-          href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
-          rel='noopener noreferrer'
-          target='_blank'
-          className='dark:text-foreground transition-colors duration-300 hover:text-[#24292e] dark:hover:text-yellow-400'
-        />
-      }
+    <a
+      aria-label='View on GitHub'
+      href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
+      rel='noopener noreferrer'
+      target='_blank'
+      className={cn(
+        buttonVariants({ variant: 'ghost', size: 'sm' }),
+        'group hidden sm:flex',
+        'dark:text-foreground transition-colors duration-300 hover:text-[#24292e] dark:hover:text-yellow-400'
+      )}
     >
       <Icons.github className='transition-transform duration-300 group-hover:animate-bounce' />
-    </Button>
+    </a>
   );
 }
