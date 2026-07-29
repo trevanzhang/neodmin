@@ -80,7 +80,6 @@ test('--all skips integrations that are already absent', () => {
   try {
     const output = runCleanup(root, '--all');
 
-    assert.match(output, /Already removed, skipping: Clerk/);
     assert.match(output, /Already removed, skipping: Sentry/);
     assert.equal(fs.existsSync(path.join(root, 'src/app/page.tsx')), false);
     assert.equal(

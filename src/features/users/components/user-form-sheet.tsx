@@ -17,7 +17,7 @@ import { createUserMutation, updateUserMutation } from '../api/mutations';
 import type { User } from '../api/types';
 import { toast } from 'sonner';
 import * as z from 'zod';
-import { userSchema, type UserFormValues } from '../schemas/user';
+import { createUserFormSchema, userFormSchema, type UserFormValues } from '../schemas/user';
 import { useTranslations } from 'next-intl';
 
 interface UserFormSheetProps {
@@ -29,64 +29,65 @@ interface UserFormSheetProps {
 export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) {
   const isEdit = !!user;
   const t = useTranslations('Users');
+  const createMutation = useMutation(createUserMutation);
+  const updateMutation = useMutation(updateUserMutation);
 
   const roleOptions = [
-    { value: 'Developer', label: t('roles.Developer') },
-    { value: 'Designer', label: t('roles.Designer') },
-    { value: 'Manager', label: t('roles.Manager') },
-    { value: 'QA', label: t('roles.QA') },
-    { value: 'DevOps', label: t('roles.DevOps') },
-    { value: 'Product Owner', label: t('roles.Product Owner') }
+    { value: 'user', label: t('roles.user') },
+    { value: 'admin', label: t('roles.admin') }
   ];
 
   const statusOptions = [
-    { value: 'Active', label: t('statuses.Active') },
-    { value: 'Inactive', label: t('statuses.Inactive') },
-    { value: 'Invited', label: t('statuses.Invited') }
+    { value: 'active', label: t('statuses.active') },
+    { value: 'banned', label: t('statuses.banned') }
   ];
-
-  const createMutation = useMutation({
-    ...createUserMutation,
-    onError: () => toast.error(t('toastCreateFailed'))
-  });
-
-  const updateMutation = useMutation({
-    ...updateUserMutation,
-    onError: () => toast.error(t('toastUpdateFailed'))
-  });
 
   const form = useAppForm({
     defaultValues: {
-      first_name: user?.first_name ?? '',
-      last_name: user?.last_name ?? '',
+      name: user?.name ?? '',
       email: user?.email ?? '',
-      phone: user?.phone ?? '',
-      role: user?.role ?? '',
-      status: user?.status ?? 'Active'
+      password: '',
+      role: user?.role ?? 'user',
+      status: user?.status ?? 'active'
     } as UserFormValues,
     validators: {
-      onSubmit: userSchema
+      onSubmit: isEdit ? userFormSchema : createUserFormSchema
     },
     onSubmit: async ({ value }) => {
-      if (isEdit) {
-        await updateMutation.mutateAsync({ id: user.id, values: value });
-        toast.success(t('toastUpdated'));
-      } else {
-        await createMutation.mutateAsync(value);
-        toast.success(t('toastCreated'));
+      try {
+        if (user) {
+          await updateMutation.mutateAsync({
+            id: user.id,
+            values: {
+              name: value.name,
+              email: value.email,
+              role: value.role,
+              status: value.status
+            }
+          });
+          toast.success(t('toastUpdated'));
+        } else {
+          await createMutation.mutateAsync({
+            name: value.name,
+            email: value.email,
+            password: value.password,
+            role: value.role
+          });
+          toast.success(t('toastCreated'));
+        }
+        onOpenChange(false);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : undefined;
+        toast.error(message || (isEdit ? t('toastUpdateFailed') : t('toastCreateFailed')));
       }
-      onOpenChange(false);
     }
   });
 
   useEffect(() => {
-    if (!open && !isEdit) {
-      form.reset();
-    }
-  }, [form, isEdit, open]);
+    if (!open) form.reset();
+  }, [form, open]);
 
   const { FormTextField, FormSelectField } = useFormFields<UserFormValues>();
-
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
@@ -100,48 +101,40 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
         <div className='flex-1 overflow-auto'>
           <form.AppForm>
             <form.Form id='user-form-sheet' className='space-y-4'>
-              <div className='grid grid-cols-2 gap-4'>
-                <FormTextField
-                  name='first_name'
-                  label={t('formFirstName')}
-                  required
-                  placeholder='John'
-                  validators={{
-                    onBlur: z.string().min(2, t('formFirstNameError'))
-                  }}
-                />
-                <FormTextField
-                  name='last_name'
-                  label={t('formLastName')}
-                  required
-                  placeholder='Doe'
-                  validators={{
-                    onBlur: z.string().min(2, t('formLastNameError'))
-                  }}
-                />
-              </div>
+              <FormTextField
+                name='name'
+                label={t('formName')}
+                required
+                placeholder={t('formNamePlaceholder')}
+                validators={{
+                  onBlur: z.string().trim().min(2, t('formNameError'))
+                }}
+              />
 
               <FormTextField
                 name='email'
                 label={t('formEmail')}
                 required
                 type='email'
-                placeholder='john@example.com'
+                placeholder='user@example.com'
                 validators={{
                   onBlur: z.string().email(t('formEmailError'))
                 }}
               />
 
-              <FormTextField
-                name='phone'
-                label={t('formPhone')}
-                required
-                type='tel'
-                placeholder='(555) 123-4567'
-                validators={{
-                  onBlur: z.string().min(1, t('formPhoneError'))
-                }}
-              />
+              {!isEdit && (
+                <FormTextField
+                  name='password'
+                  label={t('formPassword')}
+                  required
+                  type='password'
+                  autoComplete='new-password'
+                  placeholder={t('formPasswordPlaceholder')}
+                  validators={{
+                    onBlur: z.string().min(8, t('formPasswordError'))
+                  }}
+                />
+              )}
 
               <FormSelectField
                 name='role'
@@ -149,21 +142,17 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 required
                 options={roleOptions}
                 placeholder={t('formRolePlaceholder')}
-                validators={{
-                  onBlur: z.string().min(1, t('formRoleError'))
-                }}
               />
 
-              <FormSelectField
-                name='status'
-                label={t('formStatus')}
-                required
-                options={statusOptions}
-                placeholder={t('formStatusPlaceholder')}
-                validators={{
-                  onBlur: z.string().min(1, t('formStatusError'))
-                }}
-              />
+              {isEdit && (
+                <FormSelectField
+                  name='status'
+                  label={t('formStatus')}
+                  required
+                  options={statusOptions}
+                  placeholder={t('formStatusPlaceholder')}
+                />
+              )}
             </form.Form>
           </form.AppForm>
         </div>

@@ -11,6 +11,9 @@ pnpm-lock.yaml
 # testing
 /coverage
 
+# local authentication database
+/data/
+
 # next.js
 /.next/
 /out/
@@ -39,10 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 .idea/
-# clerk configuration (can include secrets)
-/.clerk/
-
-
 # cursor 
 .cursorrules
 /memory-bank

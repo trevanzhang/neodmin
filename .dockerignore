@@ -50,6 +50,7 @@ docs/
 .eslintcache
 .swc/
 .turbo/
+data/
 
 # TypeScript build metadata
 *.tsbuildinfo

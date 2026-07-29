@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { APIError } from 'better-auth/api';
 import { NextResponse } from 'next/server';
 import type { ZodType } from 'zod';
 
@@ -79,6 +80,56 @@ export function parsePositiveId(value: string): ParsedRequest<number> {
           { status: 400 }
         )
       };
+}
+
+export function parseResourceId(value: string): ParsedRequest<string> {
+  const id = value.trim();
+  return id.length > 0 && id.length <= 128
+    ? { success: true, data: id }
+    : {
+        success: false,
+        response: NextResponse.json(
+          { success: false, message: 'Resource id is invalid' },
+          { status: 400 }
+        )
+      };
+}
+
+export function apiErrorResponse(error: unknown): NextResponse {
+  if (error instanceof APIError) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error.message,
+        code: error.body?.code
+      },
+      { status: error.statusCode }
+    );
+  }
+
+  if (error instanceof Error) {
+    const knownErrors = {
+      UNAUTHENTICATED: { status: 401, message: 'Authentication is required' },
+      FORBIDDEN: { status: 403, message: 'You do not have permission to perform this action' },
+      SELF_DELETE: { status: 400, message: 'You cannot delete your own account' },
+      SELF_LOCKOUT: {
+        status: 400,
+        message: 'You cannot ban yourself or remove your own admin role'
+      }
+    } as const;
+    const known = knownErrors[error.message as keyof typeof knownErrors];
+    if (known) {
+      return NextResponse.json(
+        { success: false, message: known.message },
+        { status: known.status }
+      );
+    }
+  }
+
+  return NextResponse.json(
+    { success: false, message: 'An unexpected server error occurred' },
+    { status: 500 }
+  );
 }
 
 export function requireDemoMutationAccess(): NextResponse | null {

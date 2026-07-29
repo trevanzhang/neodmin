@@ -26,10 +26,12 @@
     "icons": "Icons",
     "account": "Account",
     "notifications": "Notifications",
-    "login": "Login"
+    "login": "Login",
+    "profile": "Profile"
   },
   "Common": {
     "signInPrompt": "Sign in to manage your account",
+    "loading": "Loading...",
     "search": "Search...",
     "navigation": "Navigation",
     "goTo": "Go to {name}"
@@ -139,14 +141,33 @@
       "Sports & Outdoors": "Sports & Outdoors"
     }
   },
+  "Auth": {
+    "metadataTitle": "Sign in",
+    "title": "Welcome back",
+    "description": "Sign in to access the administration dashboard.",
+    "email": "Email",
+    "password": "Password",
+    "emailError": "Enter a valid email address",
+    "passwordError": "Password must contain at least 8 characters",
+    "invalidCredentials": "The email or password is incorrect",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "demoHint": "Development account: {email} / {password}"
+  },
+  "Profile": {
+    "metadataTitle": "Dashboard: Profile",
+    "pageTitle": "Profile",
+    "pageDescription": "View your authenticated account and role.",
+    "accountDetails": "Account details"
+  },
   "Users": {
     "pageTitle": "Users",
-    "pageDescription": "Manage users (React Query + nuqs table pattern.)",
+    "pageDescription": "Manage authentication accounts, roles, and access status.",
     "metadataTitle": "Dashboard: Users",
     "colName": "Name",
-    "colPhone": "PHONE",
     "colRole": "Role",
     "colStatus": "STATUS",
+    "colCreatedAt": "CREATED",
     "search": "Search users...",
     "actions": "Actions",
     "update": "Update",
@@ -166,32 +187,25 @@
     "cancel": "Cancel",
     "formUpdate": "Update User",
     "formCreate": "Create User",
-    "formFirstName": "First Name",
-    "formLastName": "Last Name",
     "formEmail": "Email",
-    "formPhone": "Phone",
+    "formName": "Name",
+    "formNamePlaceholder": "Enter the user's full name",
+    "formNameError": "Name must be at least 2 characters",
+    "formPassword": "Temporary password",
+    "formPasswordPlaceholder": "At least 8 characters",
+    "formPasswordError": "Password must be at least 8 characters",
     "formRole": "Role",
     "formStatus": "Status",
     "formRolePlaceholder": "Select role",
     "formStatusPlaceholder": "Select status",
-    "formFirstNameError": "First name must be at least 2 characters",
-    "formLastNameError": "Last name must be at least 2 characters",
     "formEmailError": "Please enter a valid email",
-    "formPhoneError": "Phone number is required",
-    "formRoleError": "Please select a role",
-    "formStatusError": "Please select a status",
     "roles": {
-      "Developer": "Developer",
-      "Designer": "Designer",
-      "Manager": "Manager",
-      "QA": "QA",
-      "DevOps": "DevOps",
-      "Product Owner": "Product Owner"
+      "admin": "Admin",
+      "user": "User"
     },
     "statuses": {
-      "Active": "Active",
-      "Inactive": "Inactive",
-      "Invited": "Invited"
+      "active": "Active",
+      "banned": "Banned"
     }
   },
   "Kanban": {

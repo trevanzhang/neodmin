@@ -11,15 +11,19 @@ Neodmin is a reusable admin dashboard template:
 - Tailwind CSS v4
 - shadcn/ui on Base UI primitives
 - TanStack Query, Table, and Form
+- Better Auth with SQLite development and PostgreSQL production storage
 - Zod, nuqs, Zustand, and Recharts
 - Bun 1.3.14 as the only supported package manager
 
-The Product and User stores are demos, not durable production storage. Production consumers must add their own authentication, authorization, database, and domain rules.
+The Product store is an in-memory demo. Users are canonical Better Auth accounts.
+The starter enforces authenticated dashboard access and administrator-only user
+management; production consumers add domain-specific permissions as needed.
 
 ## Commands
 
 ```bash
 bun install --frozen-lockfile
+bun run auth:setup
 bun run dev
 bun run format
 bun run format:check
@@ -33,7 +37,12 @@ bun run build
 
 `bun run check` is the non-build quality gate. Pre-push and CI run it before `bun run build`.
 
-Copy `env.example.txt` to `.env.local`. `BUILD_STANDALONE=true` enables Docker/self-hosted output. Production demo mutations are disabled unless `ALLOW_DEMO_MUTATIONS=true`.
+Copy `env.example.txt` to `.env.local`. Development defaults to
+`file:./data/neodmin.db`; `bun run dev` applies the schema and seeds the demo
+administrator. Production requires PostgreSQL plus a strong
+`BETTER_AUTH_SECRET`. `BUILD_STANDALONE=true` enables Docker/self-hosted output.
+Production Product demo mutations are disabled unless
+`ALLOW_DEMO_MUTATIONS=true`.
 
 ## Routes and localization
 
@@ -71,13 +80,15 @@ Server component -> server-queries.ts -> service.ts -> store/backend
 Rules:
 
 1. `service.ts` must import `server-only` and must never enter a client module graph.
-2. Only the server service may import `src/constants/mock-api*.ts`.
+2. Only the Product server service may import `src/constants/mock-api*.ts`.
 3. Browser queries and mutations call `client.ts`, never `service.ts`.
 4. Route Handlers validate search params, IDs, content type, and payloads before calling the service.
 5. Reuse schemas and types across routes instead of reconstructing partial contracts.
-6. Add authentication and authorization at the Route Handler/service boundary when replacing the demo backend.
+6. Preserve the existing authentication boundary and add domain authorization in the service.
 
-Use `src/lib/api-client.ts` for browser fetches and `src/lib/api-route.ts` for Route Handler parsing and demo mutation guards.
+Use `src/lib/api-client.ts` for browser fetches, `src/lib/api-route.ts` for
+Route Handler parsing/error mapping, and `src/lib/auth/session.ts` for server
+session and role checks.
 
 ## TanStack Query
 
@@ -143,9 +154,23 @@ All icons are registered in `src/components/icons.tsx`.
 
 ## Navigation and access control
 
-Navigation is configured in `src/config/nav-config.ts`. Access metadata (`requireOrg`, `permission`, `role`, `plan`, `feature`) is an extension contract only; the starter does not ship an authentication provider or enforce RBAC by default. `src/hooks/use-nav.ts` currently returns configured navigation unchanged.
+Navigation is configured in `src/config/nav-config.ts`. `access.roles` controls
+client-side visibility and currently supports `admin` and `user`.
 
-Do not present client-side navigation filtering as security. Real authorization must be enforced server-side.
+Do not present client-side navigation filtering as security. Dashboard layouts,
+pages, Route Handlers, and services must independently enforce authorization.
+
+## Authentication and users
+
+- `src/lib/auth/config.ts` is the canonical Better Auth configuration.
+- `src/lib/auth/database.ts` is the only SQLite/PostgreSQL provider branch.
+- Leave `DATABASE_URL` empty in development to use SQLite.
+- Production runtime must use PostgreSQL; do not weaken the startup guard.
+- Public sign-up is disabled unless `AUTH_ALLOW_SIGN_UP=true`.
+- Users are Better Auth accounts. Never reintroduce a parallel mock user store.
+- User IDs are strings; roles are `admin` or `user`; statuses are `active` or `banned`.
+- The Users service calls the Better Auth Admin API and requires an administrator.
+- Proxy cookie checks are optimistic only. Secure checks remain at server boundaries.
 
 ## Product contract
 

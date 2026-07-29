@@ -1,38 +1,51 @@
+export const APP_ROLES = ['admin', 'user'] as const;
+export type AppRole = (typeof APP_ROLES)[number];
+
+export const USER_STATUSES = ['active', 'banned'] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+
 export interface User {
-  id: number;
-  first_name: string;
-  last_name: string;
+  id: string;
+  name: string;
   email: string;
-  phone: string;
-  status: string;
-  role: string;
+  email_verified: boolean;
+  role: AppRole;
+  status: UserStatus;
   created_at: string;
   updated_at: string;
 }
 
-export type UserFilters = {
+export interface UserFilters {
   page?: number;
   limit?: number;
   roles?: string;
   search?: string;
   sort?: string;
-};
+}
 
-export type UsersResponse = {
-  success: boolean;
-  time: string;
-  message: string;
+export interface UsersResponse {
+  success: true;
   total_users: number;
   offset: number;
   limit: number;
   users: User[];
-};
+}
 
-export type UserMutationPayload = {
-  first_name: string;
-  last_name: string;
+export interface CreateUserPayload {
+  name: string;
   email: string;
-  phone: string;
-  role: string;
-  status: string;
-};
+  password: string;
+  role: AppRole;
+}
+
+export interface UpdateUserPayload {
+  name: string;
+  email: string;
+  role: AppRole;
+  status: UserStatus;
+}
+
+export interface UserMutationResponse {
+  success: true;
+  user?: User;
+}

@@ -6,6 +6,8 @@ import { InfobarProvider } from '@/components/ui/infobar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { cookies } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getCurrentSession } from '@/lib/auth/session';
+import { redirect } from '@/i18n/navigation';
 import type { Metadata } from 'next';
 
 export async function generateMetadata({
@@ -33,6 +35,11 @@ type LayoutProps = {
 export default async function DashboardLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const session = await getCurrentSession();
+  if (!session) {
+    redirect({ href: '/auth/sign-in', locale });
+  }
+
   // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';

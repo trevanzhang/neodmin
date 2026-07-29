@@ -11,8 +11,8 @@ import { NavGroup } from '@/types';
  * back to `title` when no key is present.
  *
  * RBAC Access Control:
- * Each navigation item can have an `access` property that controls visibility
- * based on permissions, plans, features, roles, and organization context.
+ * Navigation visibility uses role metadata for UX. Server pages and APIs still
+ * enforce authorization independently.
  */
 export const navGroups: NavGroup[] = [
   {
@@ -44,7 +44,8 @@ export const navGroups: NavGroup[] = [
         icon: 'teams',
         shortcut: ['u', 'u'],
         isActive: false,
-        items: []
+        items: [],
+        access: { roles: ['admin'] }
       },
       {
         title: 'Kanban',
@@ -133,18 +134,18 @@ export const navGroups: NavGroup[] = [
         isActive: true,
         items: [
           {
+            title: 'Profile',
+            i18nKey: 'Nav.profile',
+            url: '/dashboard/profile',
+            icon: 'profile',
+            shortcut: ['a', 'p']
+          },
+          {
             title: 'Notifications',
             i18nKey: 'Nav.notifications',
             url: '/dashboard/notifications',
             icon: 'notification',
             shortcut: ['n', 'n']
-          },
-          {
-            title: 'Login',
-            i18nKey: 'Nav.login',
-            shortcut: ['l', 'l'],
-            url: '/',
-            icon: 'login'
           }
         ]
       }

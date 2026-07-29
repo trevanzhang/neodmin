@@ -16,12 +16,15 @@ A reusable admin dashboard foundation built with Next.js 16, React 19, TypeScrip
 - TanStack Query streaming SSR with `HydrationBoundary`, `useSuspenseQuery`, and local Suspense fallbacks
 - URL-synchronized table state with nuqs
 - TanStack Form and Zod validation
+- Better Auth email/password sessions and administrator user management
+- Zero-config SQLite authentication for local development
+- PostgreSQL authentication baseline for production
 - A server-only data-access layer separated from the browser HTTP client
-- Validated Route Handlers for the bundled Product and User demo APIs
+- Validated Route Handlers for Product demos and real authentication users
 - A feature cleanup script with regression tests
 - Node.js and Bun production containers
 
-The bundled Product and User data stores are in-memory demos. The structure is suitable as an application foundation, but production projects must replace the mock data layer, add their own authentication/authorization, and configure durable storage.
+The Product store remains an in-memory demo. Users are real Better Auth accounts backed by SQLite locally or PostgreSQL in production.
 
 ## Stack
 
@@ -29,6 +32,7 @@ The bundled Product and User data stores are in-memory demos. The structure is s
 - TypeScript 5.7 in strict mode
 - Tailwind CSS v4 and shadcn/ui
 - TanStack Query, Table, and Form
+- Better Auth with SQLite and PostgreSQL adapters
 - Zod, nuqs, Zustand, Recharts
 - OxLint and Oxfmt
 - Bun 1.3.14
@@ -52,9 +56,10 @@ src/
 │   │   │   ├── queries.ts        # Browser query options and keys
 │   │   │   └── mutations.ts      # Browser mutation options
 │   │   └── components/
-│   └── users/                    # Uses the same boundary
-├── constants/                    # Server-side demo stores
-└── lib/                          # API, query, URL-state, and general utilities
+│   ├── auth/                     # Sign-in UI and validation
+│   └── users/                    # Better Auth Admin API through the same boundary
+├── constants/                    # Product demo store
+└── lib/                          # Auth, API, query, URL-state, and general utilities
 
 scripts/
 ├── cleanup.js
@@ -83,7 +88,18 @@ On macOS or Linux, replace the copy command with:
 cp env.example.txt .env.local
 ```
 
-The application is available at `http://localhost:3000`.
+`bun run dev` creates `data/neodmin.db`, applies the authentication schema, and
+seeds the development administrator automatically:
+
+```text
+admin@example.com
+ChangeMe123!
+```
+
+The application is available at `http://localhost:3000`. Change the seeded
+credentials when using the template beyond local evaluation.
+
+See [Authentication and databases](./docs/authentication.md) before deploying.
 
 ## Data-access boundary
 
@@ -94,14 +110,14 @@ Client component -> client.ts -> /api route -> service.ts -> data store
 Server component -> server-queries.ts -> service.ts -> data store
 ```
 
-Route Handlers validate IDs, query parameters, content type, and JSON payloads before calling the service. Demo mutations are allowed in development. Production rejects demo `POST`, `PUT`, and `DELETE` requests unless `ALLOW_DEMO_MUTATIONS=true` is explicitly set.
+Route Handlers validate IDs, query parameters, content type, and JSON payloads before calling the service. User services additionally require a Better Auth administrator session. Product demo mutations are allowed in development and rejected in production unless `ALLOW_DEMO_MUTATIONS=true` is explicitly set.
 
 When replacing the demo backend:
 
 1. Keep contracts in `types.ts` and validation in `schemas.ts`.
 2. Replace the implementation behind `service.ts`.
 3. Keep browser code behind `client.ts` and Route Handlers.
-4. Add real authentication and authorization checks at the server boundary.
+4. Add domain-specific permission checks alongside the existing session boundary.
 
 ## Mutation callbacks
 
@@ -134,28 +150,48 @@ bun run build
 bun run check
 ```
 
-GitHub Actions runs `bun run check` and `bun run build` for pushes and pull requests. The pre-push hook runs the same gate locally.
+GitHub Actions initializes and verifies both SQLite and PostgreSQL before running
+`bun run check` and `bun run build`. The pre-push hook runs the local quality gate.
 
 ## Environment variables
 
 Copy `env.example.txt` to `.env.local`.
 
-| Variable               | Purpose                                                                    |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `BUILD_STANDALONE`     | Enables Next.js standalone output for Docker or self-hosting               |
-| `ALLOW_DEMO_MUTATIONS` | Opts a production demo into in-memory Product/User mutation endpoints      |
+| Variable               | Purpose                                                                  |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `DATABASE_URL`         | Empty locally for SQLite; required PostgreSQL URL in production          |
+| `BETTER_AUTH_SECRET`   | Session secret; at least 32 characters in production                     |
+| `BETTER_AUTH_URL`      | Public application origin used by Better Auth                            |
+| `AUTH_ALLOW_SIGN_UP`   | Enables public email registration; disabled by default                   |
+| `AUTH_SEED_*`          | Optional administrator name, email, and password for `auth:seed`         |
+| `BUILD_STANDALONE`     | Enables Next.js standalone output for Docker or self-hosting             |
+| `ALLOW_DEMO_MUTATIONS` | Opts a production demo into in-memory Product mutation endpoints         |
 
 Do not enable demo mutations for a real application.
 
 ## Docker
 
-Both images resolve dependencies with the pinned Bun release. `Dockerfile` uses Node.js for the production runtime; `Dockerfile.bun` uses Bun throughout.
+Both images resolve dependencies with the pinned Bun release. `Dockerfile` uses Node.js for the production runtime; `Dockerfile.bun` uses Bun throughout. Both refuse to start without PostgreSQL and a strong Better Auth secret.
 
 ```bash
+docker compose up -d postgres
+
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/neodmin \
+BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters \
+BETTER_AUTH_URL=http://localhost:3000 \
+bun run auth:migrate
+
+# Then create the first administrator with the AUTH_SEED_* variables documented
+# in docs/authentication.md.
+
 docker build -t neodmin .
 docker build -f Dockerfile.bun -t neodmin-bun .
 
-docker run --rm -p 3000:3000 neodmin
+docker run --rm -p 3000:3000 \
+  -e DATABASE_URL=postgresql://postgres:postgres@host.docker.internal:5432/neodmin \
+  -e BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters \
+  -e BETTER_AUTH_URL=http://localhost:3000 \
+  neodmin
 ```
 
 ## License

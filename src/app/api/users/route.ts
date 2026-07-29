@@ -1,40 +1,26 @@
-// ============================================================
-// Route Handler — Users (list + create)
-// ============================================================
-// Used with Pattern 2 (Route Handlers + ORM) or Pattern 3 (BFF).
-//
-// Fullstack (ORM): Replace fakeUsers calls with your ORM
-//   const users = await db.query.users.findMany({ ... })
-//
-// BFF (proxy): Replace with fetch to your external backend
-//   const res = await fetch(`${BACKEND_URL}/users?${searchParams}`, {
-//     headers: { Authorization: `Bearer ${token}` }
-//   })
-//   return NextResponse.json(await res.json())
-//
-// Current: Mock (in-memory fake data for demo/prototyping)
-// ============================================================
-
 import { createUser, getUsers } from '@/features/users/api/service';
-import { userFiltersSchema, userMutationPayloadSchema } from '@/features/users/api/schemas';
-import { parseJsonBody, parseSearchParams, requireDemoMutationAccess } from '@/lib/api-route';
+import { createUserPayloadSchema, userFiltersSchema } from '@/features/users/api/schemas';
+import { apiErrorResponse, parseJsonBody, parseSearchParams } from '@/lib/api-route';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
   const parsed = parseSearchParams(request.nextUrl.searchParams, userFiltersSchema);
   if (!parsed.success) return parsed.response;
 
-  const data = await getUsers(parsed.data);
-  return NextResponse.json(data);
+  try {
+    return NextResponse.json(await getUsers(parsed.data));
+  } catch (error) {
+    return apiErrorResponse(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
-  const denied = requireDemoMutationAccess();
-  if (denied) return denied;
-
-  const parsed = await parseJsonBody(request, userMutationPayloadSchema);
+  const parsed = await parseJsonBody(request, createUserPayloadSchema);
   if (!parsed.success) return parsed.response;
 
-  const data = await createUser(parsed.data);
-  return NextResponse.json(data, { status: 201 });
+  try {
+    return NextResponse.json(await createUser(parsed.data), { status: 201 });
+  } catch (error) {
+    return apiErrorResponse(error);
+  }
 }

@@ -1,34 +1,158 @@
-// ============================================================
-// User Service — server-side Data Access Layer
-// ============================================================
-// Server Components and Route Handlers call this module directly.
-// Browser queries and mutations use client.ts, which calls the Route Handlers.
-//
-// Pick your pattern and replace the function bodies below:
-//
-// Replace the mock calls below with your ORM or upstream API. Keep this module
-// server-only so RSC prefetching never makes an HTTP request back into this app.
-//
-// Current: Mock (in-memory fake data for demo/prototyping)
-// ============================================================
-
 import 'server-only';
 
-import { fakeUsers } from '@/constants/mock-api-users';
-import type { UserFilters, UsersResponse, UserMutationPayload } from './types';
+import { auth } from '@/lib/auth';
+import { requireAdminSession } from '@/lib/auth/session';
+import { headers } from 'next/headers';
+import type {
+  AppRole,
+  CreateUserPayload,
+  UpdateUserPayload,
+  User,
+  UserFilters,
+  UserMutationResponse,
+  UsersResponse
+} from './types';
+
+const SORT_FIELDS = {
+  name: 'name',
+  role: 'role',
+  created_at: 'createdAt'
+} as const;
+
+function normalizeRole(value: string | null | undefined): AppRole {
+  return value
+    ?.split(',')
+    .map((role) => role.trim())
+    .includes('admin')
+    ? 'admin'
+    : 'user';
+}
+
+function toUser(user: {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  role?: string | null;
+  banned?: boolean | null;
+  createdAt: Date;
+  updatedAt: Date;
+}): User {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    email_verified: user.emailVerified,
+    role: normalizeRole(user.role),
+    status: user.banned ? 'banned' : 'active',
+    created_at: user.createdAt.toISOString(),
+    updated_at: user.updatedAt.toISOString()
+  };
+}
+
+function getSort(filters: UserFilters): {
+  sortBy?: (typeof SORT_FIELDS)[keyof typeof SORT_FIELDS];
+  sortDirection?: 'asc' | 'desc';
+} {
+  if (!filters.sort) return {};
+
+  const [sort] = JSON.parse(filters.sort) as Array<{ id: string; desc: boolean }>;
+  const sortBy = SORT_FIELDS[sort?.id as keyof typeof SORT_FIELDS];
+  return sortBy ? { sortBy, sortDirection: sort.desc ? 'desc' : 'asc' } : {};
+}
 
 export async function getUsers(filters: UserFilters): Promise<UsersResponse> {
-  return fakeUsers.getUsers(filters);
+  const page = filters.page ?? 1;
+  const limit = filters.limit ?? 10;
+  const offset = (page - 1) * limit;
+  const roleValues = filters.roles
+    ?.split(',')
+    .map((value) => value.trim())
+    .filter((value): value is AppRole => value === 'admin' || value === 'user');
+
+  const response = await auth.api.listUsers({
+    headers: await headers(),
+    query: {
+      limit,
+      offset,
+      ...(filters.search
+        ? {
+            searchValue: filters.search,
+            searchField: 'name' as const,
+            searchOperator: 'contains' as const
+          }
+        : {}),
+      ...(roleValues?.length
+        ? {
+            filterField: 'role',
+            filterValue: roleValues,
+            filterOperator: 'in' as const
+          }
+        : {}),
+      ...getSort(filters)
+    }
+  });
+
+  return {
+    success: true,
+    total_users: response.total,
+    offset,
+    limit,
+    users: response.users.map(toUser)
+  };
 }
 
-export async function createUser(data: UserMutationPayload) {
-  return fakeUsers.createUser(data);
+export async function createUser(data: CreateUserPayload): Promise<UserMutationResponse> {
+  const requestHeaders = await headers();
+  const response = await auth.api.createUser({
+    headers: requestHeaders,
+    body: {
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      role: data.role
+    }
+  });
+
+  return { success: true, user: toUser(response.user) };
 }
 
-export async function updateUser(id: number, data: UserMutationPayload) {
-  return fakeUsers.updateUser(id, data);
+export async function updateUser(
+  id: string,
+  data: UpdateUserPayload
+): Promise<UserMutationResponse> {
+  const session = await requireAdminSession();
+  if (session.user.id === id && (data.role !== 'admin' || data.status === 'banned')) {
+    throw new Error('SELF_LOCKOUT');
+  }
+
+  const response = await auth.api.adminUpdateUser({
+    headers: await headers(),
+    body: {
+      userId: id,
+      data: {
+        name: data.name,
+        email: data.email,
+        role: data.role,
+        banned: data.status === 'banned',
+        ...(data.status === 'active' ? { banReason: null, banExpires: null } : {})
+      }
+    }
+  });
+
+  return { success: true, user: toUser(response) };
 }
 
-export async function deleteUser(id: number) {
-  return fakeUsers.deleteUser(id);
+export async function deleteUser(id: string): Promise<UserMutationResponse> {
+  const session = await requireAdminSession();
+  if (session.user.id === id) {
+    throw new Error('SELF_DELETE');
+  }
+
+  await auth.api.removeUser({
+    headers: await headers(),
+    body: { userId: id }
+  });
+
+  return { success: true };
 }

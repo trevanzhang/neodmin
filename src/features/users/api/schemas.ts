@@ -1,5 +1,5 @@
+import { createUserSchema, updateUserSchema } from '../schemas/user';
 import { z } from 'zod';
-import { userSchema } from '../schemas/user';
 
 const sortSchema = z
   .string()
@@ -34,4 +34,5 @@ export const userFiltersSchema = z
   })
   .strict();
 
-export const userMutationPayloadSchema = userSchema.strict();
+export const createUserPayloadSchema = createUserSchema.strict();
+export const updateUserPayloadSchema = updateUserSchema.strict();

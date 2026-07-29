@@ -41,7 +41,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 ENV BUILD_STANDALONE=true
 
-RUN bun run build
+RUN DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
+    BETTER_AUTH_SECRET=docker-build-only-secret-change-at-runtime \
+    BETTER_AUTH_URL=http://localhost:3000 \
+    bun run build
 
 # ============================================
 # Stage 3: Production runner
@@ -65,10 +68,11 @@ RUN mkdir .next && chown node:node .next
 # Copy standalone output and static files
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/scripts/check-auth-production.mjs ./scripts/check-auth-production.mjs
 
 # Run as non-root user
 USER node
 
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "node scripts/check-auth-production.mjs && node server.js"]

@@ -26,10 +26,12 @@
     "icons": "图标",
     "account": "账户",
     "notifications": "通知",
-    "login": "登录"
+    "login": "登录",
+    "profile": "个人资料"
   },
   "Common": {
     "signInPrompt": "登录以管理您的账户",
+    "loading": "加载中...",
     "search": "搜索...",
     "navigation": "导航",
     "goTo": "前往 {name}"
@@ -139,14 +141,33 @@
       "Sports & Outdoors": "运动户外"
     }
   },
+  "Auth": {
+    "metadataTitle": "登录",
+    "title": "欢迎回来",
+    "description": "登录后访问管理后台。",
+    "email": "邮箱",
+    "password": "密码",
+    "emailError": "请输入有效的邮箱地址",
+    "passwordError": "密码至少需要 8 个字符",
+    "invalidCredentials": "邮箱或密码不正确",
+    "signIn": "登录",
+    "signOut": "退出登录",
+    "demoHint": "开发账号：{email} / {password}"
+  },
+  "Profile": {
+    "metadataTitle": "管理后台：个人资料",
+    "pageTitle": "个人资料",
+    "pageDescription": "查看当前登录账号及角色。",
+    "accountDetails": "账号信息"
+  },
   "Users": {
     "pageTitle": "用户",
-    "pageDescription": "管理用户（React Query + nuqs 表格模式。）",
+    "pageDescription": "管理登录账号、角色及访问状态。",
     "metadataTitle": "仪表盘：用户",
     "colName": "名称",
-    "colPhone": "电话",
     "colRole": "角色",
     "colStatus": "状态",
+    "colCreatedAt": "创建时间",
     "search": "搜索用户...",
     "actions": "操作",
     "update": "更新",
@@ -166,32 +187,25 @@
     "cancel": "取消",
     "formUpdate": "更新用户",
     "formCreate": "创建用户",
-    "formFirstName": "名",
-    "formLastName": "姓",
     "formEmail": "邮箱",
-    "formPhone": "电话",
+    "formName": "姓名",
+    "formNamePlaceholder": "输入用户姓名",
+    "formNameError": "姓名至少需要 2 个字符",
+    "formPassword": "临时密码",
+    "formPasswordPlaceholder": "至少 8 个字符",
+    "formPasswordError": "密码至少需要 8 个字符",
     "formRole": "角色",
     "formStatus": "状态",
     "formRolePlaceholder": "选择角色",
     "formStatusPlaceholder": "选择状态",
-    "formFirstNameError": "名至少 2 个字符",
-    "formLastNameError": "姓至少 2 个字符",
     "formEmailError": "请输入有效的邮箱",
-    "formPhoneError": "电话号码为必填",
-    "formRoleError": "请选择角色",
-    "formStatusError": "请选择状态",
     "roles": {
-      "Developer": "开发者",
-      "Designer": "设计师",
-      "Manager": "经理",
-      "QA": "测试",
-      "DevOps": "运维",
-      "Product Owner": "产品负责人"
+      "admin": "管理员",
+      "user": "普通用户"
     },
     "statuses": {
-      "Active": "活跃",
-      "Inactive": "停用",
-      "Invited": "已邀请"
+      "active": "正常",
+      "banned": "已封禁"
     }
   },
   "Kanban": {

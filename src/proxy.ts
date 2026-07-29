@@ -1,18 +1,33 @@
+import { getSessionCookie } from 'better-auth/cookies';
 import createMiddleware from 'next-intl/middleware';
 import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
-// Next.js 16: proxy.ts 替代已弃用的 middleware.ts
-// next-intl 中间件：locale 协商（Accept-Language + cookie）与前缀策略
-export function proxy(req: NextRequest) {
-  return intlMiddleware(req);
+function getLocaleAndPath(pathname: string) {
+  const segments = pathname.split('/');
+  const candidate = segments[1];
+  const locale = routing.locales.includes(candidate as (typeof routing.locales)[number])
+    ? candidate
+    : routing.defaultLocale;
+  const localizedPrefix = candidate === locale ? `/${locale}` : '';
+  const path = localizedPrefix ? pathname.slice(localizedPrefix.length) || '/' : pathname;
+  return { locale, path };
+}
+
+export function proxy(request: NextRequest) {
+  const { locale, path } = getLocaleAndPath(request.nextUrl.pathname);
+
+  if (path.startsWith('/dashboard') && !getSessionCookie(request)) {
+    const localePrefix = locale === routing.defaultLocale ? '' : `/${locale}`;
+    return NextResponse.redirect(new URL(`${localePrefix}/auth/sign-in`, request.url));
+  }
+
+  return intlMiddleware(request);
 }
 
 export const config = {
-  // 匹配除以下之外的所有路径：
-  // - 以 /api, /trpc, /_next, /_vercel 开头
-  // - 包含点号的（如 favicon.ico）
   matcher: ['/((?!api|trpc|_next|_vercel|.*\\..*).*)']
 };

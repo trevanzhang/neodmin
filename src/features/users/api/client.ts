@@ -1,5 +1,11 @@
 import { apiClient } from '@/lib/api-client';
-import type { UserFilters, UserMutationPayload, UsersResponse } from './types';
+import type {
+  CreateUserPayload,
+  UpdateUserPayload,
+  UserFilters,
+  UserMutationResponse,
+  UsersResponse
+} from './types';
 
 function toSearchParams(filters: UserFilters) {
   const params = new URLSearchParams();
@@ -13,20 +19,20 @@ export function getUsers(filters: UserFilters): Promise<UsersResponse> {
   return apiClient(`/users?${toSearchParams(filters)}`);
 }
 
-export function createUser(data: UserMutationPayload) {
+export function createUser(data: CreateUserPayload): Promise<UserMutationResponse> {
   return apiClient('/users', {
     method: 'POST',
     body: JSON.stringify(data)
   });
 }
 
-export function updateUser(id: number, data: UserMutationPayload) {
-  return apiClient(`/users/${id}`, {
+export function updateUser(id: string, data: UpdateUserPayload): Promise<UserMutationResponse> {
+  return apiClient(`/users/${encodeURIComponent(id)}`, {
     method: 'PUT',
     body: JSON.stringify(data)
   });
 }
 
-export function deleteUser(id: number) {
-  return apiClient(`/users/${id}`, { method: 'DELETE' });
+export function deleteUser(id: string): Promise<UserMutationResponse> {
+  return apiClient(`/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

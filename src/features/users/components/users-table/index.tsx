@@ -12,7 +12,7 @@ import { useUserColumns } from './columns';
 export function UsersTable() {
   const columns = useUserColumns();
   // columns 的可排序 id（与 columns 定义中的 id 对应）
-  const columnIds = ['name', 'role'];
+  const columnIds = ['name', 'role', 'created_at'];
 
   const [params] = useQueryStates({
     page: parseAsInteger.withDefault(1),

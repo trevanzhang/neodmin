@@ -5,6 +5,8 @@ import type { SearchParams } from 'nuqs/server';
 import { usersInfoContent } from '@/features/users/info-content';
 import { UserFormSheetTrigger } from '@/features/users/components/user-form-sheet';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getCurrentSession, hasRole } from '@/lib/auth/session';
+import { redirect } from '@/i18n/navigation';
 import type { Metadata } from 'next';
 
 export async function generateMetadata({
@@ -25,6 +27,11 @@ type PageProps = {
 export default async function UsersPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const session = await getCurrentSession();
+  if (!session || !hasRole(session.user.role, 'admin')) {
+    redirect({ href: '/dashboard/overview', locale });
+  }
+
   const t = await getTranslations('Users');
 
   const sp = await searchParams;
