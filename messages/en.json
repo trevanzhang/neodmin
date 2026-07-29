@@ -190,6 +190,52 @@
       "Invited": "Invited"
     }
   },
+  "Kanban": {
+    "pageTitle": "Kanban",
+    "pageDescription": "Manage tasks with drag and drop",
+    "addNewTask": "+ Add New Task",
+    "dialogTitle": "Add New Task",
+    "dialogDesc": "What do you want to get done today?",
+    "taskTitlePlaceholder": "Task title...",
+    "descriptionPlaceholder": "Description...",
+    "addTask": "Add Task",
+    "colBacklog": "Backlog",
+    "colInProgress": "In Progress",
+    "colReview": "Review",
+    "colDone": "Done"
+  },
+  "Chat": {
+    "messenger": "Messenger",
+    "activeConversations": "{count} active conversation(s)",
+    "live": "Live",
+    "searchConversations": "Search conversations",
+    "noConversations": "No conversations found",
+    "noMessages": "No messages yet",
+    "conversation": "Conversation",
+    "writeMessage": "Write a message",
+    "messagePlaceholder": "Message {name} (Enter to send, Shift+Enter for newline)",
+    "online": "Online",
+    "offline": "Offline",
+    "startAudioCall": "Start audio call",
+    "startVideoCall": "Start video call",
+    "openMenu": "Open conversation menu",
+    "addAttachments": "Add attachments",
+    "attachFile": "Attach a file",
+    "sendMessage": "Send message",
+    "replyComposer": "Reply composer"
+  },
+  "Notifications": {
+    "pageTitle": "Notifications",
+    "pageDescription": "View and manage all your notifications.",
+    "title": "Notifications",
+    "markAllAsRead": "Mark all as read",
+    "tabAll": "All ({count})",
+    "tabUnread": "Unread ({count})",
+    "tabRead": "Read ({count})",
+    "empty": "No notifications",
+    "emptyYet": "No notifications yet",
+    "countNew": "{count} new"
+  },
   "NotFound": {
     "title": "Page Not Found",
     "description": "Sorry, the page you are looking for doesn't exist or has been moved.",

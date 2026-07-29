@@ -190,6 +190,52 @@
       "Invited": "已邀请"
     }
   },
+  "Kanban": {
+    "pageTitle": "看板",
+    "pageDescription": "拖拽管理任务",
+    "addNewTask": "+ 新增任务",
+    "dialogTitle": "新增任务",
+    "dialogDesc": "今天想完成什么？",
+    "taskTitlePlaceholder": "任务标题...",
+    "descriptionPlaceholder": "描述...",
+    "addTask": "添加任务",
+    "colBacklog": "待办",
+    "colInProgress": "进行中",
+    "colReview": "审核中",
+    "colDone": "已完成"
+  },
+  "Chat": {
+    "messenger": "消息",
+    "activeConversations": "{count} 个活跃对话",
+    "live": "实时",
+    "searchConversations": "搜索对话",
+    "noConversations": "未找到对话",
+    "noMessages": "暂无消息",
+    "conversation": "对话",
+    "writeMessage": "写消息",
+    "messagePlaceholder": "给 {name} 发消息（回车发送，Shift+回车换行）",
+    "online": "在线",
+    "offline": "离线",
+    "startAudioCall": "发起语音通话",
+    "startVideoCall": "发起视频通话",
+    "openMenu": "打开对话菜单",
+    "addAttachments": "添加附件",
+    "attachFile": "附件",
+    "sendMessage": "发送消息",
+    "replyComposer": "回复编辑器"
+  },
+  "Notifications": {
+    "pageTitle": "通知",
+    "pageDescription": "查看并管理您的所有通知。",
+    "title": "通知",
+    "markAllAsRead": "全部标为已读",
+    "tabAll": "全部 ({count})",
+    "tabUnread": "未读 ({count})",
+    "tabRead": "已读 ({count})",
+    "empty": "暂无通知",
+    "emptyYet": "暂无通知",
+    "countNew": "{count} 条新"
+  },
   "NotFound": {
     "title": "页面未找到",
     "description": "抱歉，您访问的页面不存在或已被移动。",
