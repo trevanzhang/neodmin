@@ -6,12 +6,25 @@ import PageContainer from '@/components/layout/page-container';
 import { Suspense } from 'react';
 import { PokemonSkeleton } from '@/features/react-query-demo/components/pokemon-skeleton';
 import { reactQueryInfoContent } from '@/features/react-query-demo/info-content';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 
-export const metadata = {
-  title: 'Dashboard: React Query'
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'ReactQuery' });
+  return { title: t('metadataTitle') };
+}
 
-export default function ReactQueryPage() {
+type PageProps = { params: Promise<{ locale: string }> };
+
+export default async function ReactQueryPage({ params }: PageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations('ReactQuery');
   const queryClient = getQueryClient();
 
   // Prefetch on the server — data is ready before client JS loads
@@ -19,8 +32,8 @@ export default function ReactQueryPage() {
 
   return (
     <PageContainer
-      pageTitle='React Query'
-      pageDescription='Server prefetch + client hydration + suspense query pattern.'
+      pageTitle={t('pageTitle')}
+      pageDescription={t('pageDescription')}
       infoContent={reactQueryInfoContent}
     >
       <HydrationBoundary state={dehydrate(queryClient)}>

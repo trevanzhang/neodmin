@@ -30,7 +30,13 @@
   },
   "Common": {
     "signInPrompt": "Sign in to manage your account",
-    "search": "Search..."
+    "search": "Search...",
+    "navigation": "Navigation",
+    "goTo": "Go to {name}"
+  },
+  "Dashboard": {
+    "metadataTitle": "Next Shadcn Dashboard Starter",
+    "metadataDesc": "Basic dashboard with Next.js and Shadcn"
   },
   "Overview": {
     "welcome": "Hi, Welcome back 👋",
@@ -235,6 +241,35 @@
     "empty": "No notifications",
     "emptyYet": "No notifications yet",
     "countNew": "{count} new"
+  },
+  "Forms": {
+    "basicTitle": "Basic Form",
+    "basicDesc": "A comprehensive form demo with all field types.",
+    "basicMeta": "Dashboard: Basic Form",
+    "multiStepTitle": "Multi-Step Form",
+    "multiStepDesc": "Multi-step wizard form pattern.",
+    "multiStepMeta": "Dashboard: Multi-Step Form",
+    "sheetTitle": "Sheet & Dialog Forms",
+    "sheetDesc": "Form patterns inside sheets and dialogs with external submit buttons.",
+    "sheetMeta": "Dashboard: Sheet Form",
+    "advancedTitle": "Advanced Form Patterns",
+    "advancedDesc": "Linked fields, async validation, dynamic rows, nested objects, cross-field validation, and form-level errors.",
+    "advancedMeta": "Dashboard: Advanced Form Patterns"
+  },
+  "ReactQuery": {
+    "pageTitle": "React Query",
+    "pageDescription": "Server prefetch + client hydration + suspense query pattern.",
+    "metadataTitle": "Dashboard: React Query",
+    "pickTitle": "Pick a Pokemon",
+    "pickDesc": "Each selection triggers useSuspenseQuery — cached results are instant, new fetches show the Suspense fallback.",
+    "heightWeight": "Height: {height}m · Weight: {weight}kg",
+    "footer": "Data from PokeAPI · Prefetched on server, hydrated on client"
+  },
+  "Icons": {
+    "pageTitle": "Icons",
+    "browse": "Browse",
+    "searchPlaceholder": "Search icons...",
+    "noIcons": "No icons found matching \"{search}\""
   },
   "NotFound": {
     "title": "Page Not Found",

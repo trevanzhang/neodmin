@@ -30,7 +30,13 @@
   },
   "Common": {
     "signInPrompt": "登录以管理您的账户",
-    "search": "搜索..."
+    "search": "搜索...",
+    "navigation": "导航",
+    "goTo": "前往 {name}"
+  },
+  "Dashboard": {
+    "metadataTitle": "Next Shadcn Dashboard 起步模板",
+    "metadataDesc": "基于 Next.js 和 Shadcn 的基础仪表盘"
   },
   "Overview": {
     "welcome": "你好，欢迎回来 👋",
@@ -235,6 +241,35 @@
     "empty": "暂无通知",
     "emptyYet": "暂无通知",
     "countNew": "{count} 条新"
+  },
+  "Forms": {
+    "basicTitle": "基础表单",
+    "basicDesc": "包含所有字段类型的综合表单示例。",
+    "basicMeta": "仪表盘：基础表单",
+    "multiStepTitle": "多步骤表单",
+    "multiStepDesc": "多步骤向导表单模式。",
+    "multiStepMeta": "仪表盘：多步骤表单",
+    "sheetTitle": "抽屉与对话框表单",
+    "sheetDesc": "在抽屉和对话框内的表单模式，带外部提交按钮。",
+    "sheetMeta": "仪表盘：抽屉表单",
+    "advancedTitle": "高级表单模式",
+    "advancedDesc": "联动字段、异步校验、动态行、嵌套对象、跨字段校验和表单级错误。",
+    "advancedMeta": "仪表盘：高级表单模式"
+  },
+  "ReactQuery": {
+    "pageTitle": "React Query",
+    "pageDescription": "服务端预取 + 客户端水合 + Suspense 查询模式。",
+    "metadataTitle": "仪表盘：React Query",
+    "pickTitle": "选择一个宝可梦",
+    "pickDesc": "每次选择都会触发 useSuspenseQuery —— 缓存结果即时返回，新请求显示 Suspense 加载状态。",
+    "heightWeight": "身高：{height}m · 体重：{weight}kg",
+    "footer": "数据来自 PokeAPI · 服务端预取，客户端水合"
+  },
+  "Icons": {
+    "pageTitle": "图标",
+    "browse": "浏览",
+    "searchPlaceholder": "搜索图标...",
+    "noIcons": "未找到匹配 \"{search}\" 的图标"
   },
   "NotFound": {
     "title": "页面未找到",

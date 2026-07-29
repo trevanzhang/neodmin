@@ -35,8 +35,8 @@ export default function KBar({ children }: { children: React.ReactNode }) {
               name: navItemLabel,
               shortcut: navItem.shortcut,
               keywords: navItemLabel.toLowerCase(),
-              section: 'Navigation',
-              subtitle: `Go to ${navItemLabel}`,
+              section: t('Common.navigation'),
+              subtitle: t('Common.goTo', { name: navItemLabel }),
               perform: () => navigateTo(navItem.url)
             }
           : null;
@@ -51,7 +51,7 @@ export default function KBar({ children }: { children: React.ReactNode }) {
             shortcut: childItem.shortcut,
             keywords: childLabel.toLowerCase(),
             section: navItemLabel,
-            subtitle: `Go to ${childLabel}`,
+            subtitle: t('Common.goTo', { name: childLabel }),
             perform: () => navigateTo(childItem.url)
           };
         }) ?? [];

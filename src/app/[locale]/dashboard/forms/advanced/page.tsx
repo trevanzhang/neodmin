@@ -1,16 +1,26 @@
 import PageContainer from '@/components/layout/page-container';
 import AdvancedFormPatterns from '@/features/forms/components/advanced-form-patterns';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 
-export const metadata = {
-  title: 'Dashboard: Advanced Form Patterns'
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Forms' });
+  return { title: t('advancedMeta') };
+}
 
-export default function Page() {
+type PageProps = { params: Promise<{ locale: string }> };
+
+export default async function Page({ params }: PageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations('Forms');
   return (
-    <PageContainer
-      pageTitle='Advanced Form Patterns'
-      pageDescription='Linked fields, async validation, dynamic rows, nested objects, cross-field validation, and form-level errors.'
-    >
+    <PageContainer pageTitle={t('advancedTitle')} pageDescription={t('advancedDesc')}>
       <AdvancedFormPatterns />
     </PageContainer>
   );

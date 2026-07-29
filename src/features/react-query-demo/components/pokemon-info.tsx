@@ -14,23 +14,22 @@ import {
   CardFooter
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { useTranslations } from 'next-intl';
 
 const POKEMON_IDS = [25, 1, 4, 7, 6, 150, 133, 39, 143, 94];
 
 export function PokemonInfo() {
   const [pokemonId, setPokemonId] = useState(25);
   const { data } = useSuspenseQuery(pokemonOptions(pokemonId));
+  const t = useTranslations('ReactQuery');
 
   return (
     <div className='space-y-6'>
       {/* Pokemon selector */}
       <Card>
         <CardHeader>
-          <CardTitle>Pick a Pokemon</CardTitle>
-          <CardDescription>
-            Each selection triggers <code>useSuspenseQuery</code> — cached results are instant, new
-            fetches show the Suspense fallback.
-          </CardDescription>
+          <CardTitle>{t('pickTitle')}</CardTitle>
+          <CardDescription>{t('pickDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className='flex flex-wrap gap-2'>
@@ -62,7 +61,7 @@ export function PokemonInfo() {
             </div>
           </div>
           <CardDescription>
-            Height: {data.height / 10}m &middot; Weight: {data.weight / 10}kg
+            {t('heightWeight', { height: data.height / 10, weight: data.weight / 10 })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -89,9 +88,7 @@ export function PokemonInfo() {
           </div>
         </CardContent>
         <CardFooter>
-          <p className='text-muted-foreground text-xs'>
-            Data from PokeAPI &middot; Prefetched on server, hydrated on client
-          </p>
+          <p className='text-muted-foreground text-xs'>{t('footer')}</p>
         </CardFooter>
       </Card>
     </div>
