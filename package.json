@@ -3,6 +3,33 @@
   "version": "0.1.0",
   "private": true,
   "description": "A full-stack Next.js admin dashboard starter with authentication and SQLite/PostgreSQL persistence.",
+  "keywords": [
+    "admin-dashboard",
+    "base-ui",
+    "better-auth",
+    "bun",
+    "dashboard",
+    "nextjs",
+    "nuqs",
+    "react",
+    "shadcn-ui",
+    "starter",
+    "tailwindcss",
+    "tanstack-query",
+    "tanstack-table",
+    "template",
+    "typescript"
+  ],
+  "homepage": "https://github.com/trevanzhang/neodmin#readme",
+  "bugs": {
+    "url": "https://github.com/trevanzhang/neodmin/issues"
+  },
+  "license": "MIT",
+  "author": "Trevan Zhang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trevanzhang/neodmin.git"
+  },
   "scripts": {
     "predev": "bun run setup",
     "dev": "next dev",

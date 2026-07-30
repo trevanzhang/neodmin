@@ -349,6 +349,12 @@ quality gates, and pull-request expectations are documented in
 [CONTRIBUTING.md](./CONTRIBUTING.md). User-visible changes are tracked in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## Acknowledgements
+
+Neodmin builds on the open-source work of
+[Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter),
+originally licensed under the MIT License.
+
 ## License
 
-See [LICENSE](./LICENSE).
+This project is licensed under the [MIT License](./LICENSE).
