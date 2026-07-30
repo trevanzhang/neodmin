@@ -242,6 +242,7 @@ After permanently using cleanup in a derived project, the cleanup script and tem
 
 - OxLint is the linter; Oxfmt is the formatter.
 - Playwright tests live in `e2e/`, use the dedicated SQLite E2E database, and run with one worker.
+- Set `PLAYWRIGHT_BASE_URL` and `PLAYWRIGHT_SKIP_WEBSERVER=true` to run the same journeys against an already running production container.
 - Prefer role, label, and row-scoped locators over implementation-specific CSS selectors.
 - Authentication setup is stored under ignored `playwright/.auth/`; never commit it.
 - `/api/health` is the unauthenticated database readiness endpoint used by both container images.

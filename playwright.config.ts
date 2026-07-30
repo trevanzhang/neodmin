@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 3100;
-const baseURL = `http://127.0.0.1:${port}`;
+const localBaseURL = `http://127.0.0.1:${port}`;
+const baseURL = process.env.PLAYWRIGHT_BASE_URL?.trim() || localBaseURL;
+const skipWebServer = process.env.PLAYWRIGHT_SKIP_WEBSERVER === 'true';
 const authFile = 'playwright/.auth/admin.json';
 const userAuthFile = 'playwright/.auth/user.json';
 const useSystemChrome = process.env.PLAYWRIGHT_USE_SYSTEM_CHROME === 'true';
@@ -23,18 +25,20 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure'
   },
-  webServer: {
-    command: `"${bunExecutable}" run dev -- --hostname 127.0.0.1 --port ${port}`,
-    url: `${baseURL}/en/auth/sign-in`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-    env: {
-      DATABASE_URL: 'file:./data/neodmin-e2e.db',
-      BETTER_AUTH_SECRET: 'neodmin-e2e-secret-0123456789abcdef',
-      BETTER_AUTH_URL: baseURL,
-      NEXT_PUBLIC_APP_URL: baseURL
-    }
-  },
+  webServer: skipWebServer
+    ? undefined
+    : {
+        command: `"${bunExecutable}" run dev -- --hostname 127.0.0.1 --port ${port}`,
+        url: `${localBaseURL}/en/auth/sign-in`,
+        reuseExistingServer: false,
+        timeout: 120_000,
+        env: {
+          DATABASE_URL: 'file:./data/neodmin-e2e.db',
+          BETTER_AUTH_SECRET: 'neodmin-e2e-secret-0123456789abcdef',
+          BETTER_AUTH_URL: localBaseURL,
+          NEXT_PUBLIC_APP_URL: localBaseURL
+        }
+      },
   projects: [
     {
       name: 'setup',

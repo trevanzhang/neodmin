@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -115,3 +118,146 @@ jobs:
 
       - name: Build
         run: bun run build
+
+  verify-containers:
+    needs: [verify-sqlite, verify-postgres]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: node
+            dockerfile: Dockerfile
+          - runtime: bun
+            dockerfile: Dockerfile.bun
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/neodmin
+      CONTAINER_DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:5432/neodmin
+      BETTER_AUTH_SECRET: 0123456789abcdef0123456789abcdef
+      BETTER_AUTH_URL: http://127.0.0.1:3200
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3200
+      AUTH_SEED_NAME: Container Admin
+      AUTH_SEED_EMAIL: admin@example.com
+      AUTH_SEED_PASSWORD: ChangeMe123!
+      CONTAINER_PORT: 3200
+      IMAGE_NAME: neodmin-${{ matrix.runtime }}:ci
+      CONTAINER_NAME: neodmin-${{ matrix.runtime }}-ci
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: neodmin
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d neodmin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Prepare PostgreSQL schemas and seed accounts
+        run: |
+          bun run auth:migrate
+          bun run auth:seed
+          bun run db:migrate
+          bun run db:seed
+          bun run doctor --production
+
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Build production image
+        run: docker build --file "${{ matrix.dockerfile }}" --tag "$IMAGE_NAME" .
+
+      - name: Verify unsafe production configuration is rejected
+        run: |
+          set +e
+          output="$(timeout 15s docker run --rm "$IMAGE_NAME" 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          if [ "$status" -eq 0 ] || [ "$status" -eq 124 ]; then
+            echo "Container did not reject missing production configuration."
+            exit 1
+          fi
+          grep -q "DATABASE_URL must use PostgreSQL in production" <<<"$output"
+          grep -q "BETTER_AUTH_SECRET must contain at least 32 characters" <<<"$output"
+
+      - name: Start production container
+        run: |
+          docker run --detach \
+            --name "$CONTAINER_NAME" \
+            --publish "$CONTAINER_PORT:3000" \
+            --add-host host.docker.internal:host-gateway \
+            --env DATABASE_URL="$CONTAINER_DATABASE_URL" \
+            --env BETTER_AUTH_SECRET="$BETTER_AUTH_SECRET" \
+            --env BETTER_AUTH_URL="$BETTER_AUTH_URL" \
+            --env NEXT_PUBLIC_APP_URL="$NEXT_PUBLIC_APP_URL" \
+            "$IMAGE_NAME"
+
+      - name: Wait for application readiness
+        run: |
+          for attempt in {1..60}; do
+            if curl --fail --silent --show-error \
+              "http://127.0.0.1:$CONTAINER_PORT/api/health" >/dev/null; then
+              exit 0
+            fi
+            if [ "$(docker inspect --format '{{.State.Running}}' "$CONTAINER_NAME")" != "true" ]; then
+              echo "Container exited before becoming ready."
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "Application did not become ready in time."
+          exit 1
+
+      - name: Verify Docker health status
+        run: |
+          for attempt in {1..45}; do
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER_NAME")"
+            case "$status" in
+              healthy) exit 0 ;;
+              unhealthy)
+                echo "Container health check failed."
+                exit 1
+                ;;
+            esac
+            sleep 2
+          done
+          echo "Container health status did not become healthy in time."
+          exit 1
+
+      - name: Run production browser journeys
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3200
+          PLAYWRIGHT_SKIP_WEBSERVER: 'true'
+        run: bun run test:e2e
+
+      - name: Print container logs
+        if: always()
+        run: docker logs "$CONTAINER_NAME" || true
+
+      - name: Stop production container
+        if: always()
+        run: docker rm --force "$CONTAINER_NAME" || true

@@ -3,6 +3,10 @@
 Neodmin is a full-stack application, not a static export. Production requires
 a long-running Node.js or Bun server and PostgreSQL.
 
+The `v0.1.x` release line is intentionally pre-stable. Pin the exact template
+revision used by a derived application and review changelog entries before
+pulling later template changes.
+
 ## Release sequence
 
 Set the production environment variables before running any command:
@@ -54,6 +58,26 @@ shape:
 ```
 
 Database failures return `503` without exposing connection details.
+
+## Container acceptance tests
+
+CI builds both production images, verifies that unsafe runtime configuration
+is rejected, starts each image against PostgreSQL, waits for Docker and
+application health checks, and runs the same authentication, authorization,
+and Product browser journeys used by local development.
+
+Playwright can target an already running production service without starting
+its development web server:
+
+```bash
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3200 \
+PLAYWRIGHT_SKIP_WEBSERVER=true \
+bun run test:e2e
+```
+
+The target must already contain the Auth and application schemas plus the demo
+administrator expected by the test setup. Use a disposable database because
+the suite creates a standard user and temporary Products.
 
 ## Security headers
 

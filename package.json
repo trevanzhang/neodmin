@@ -1,6 +1,6 @@
 {
   "name": "neodmin-dashboard-template",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "A full-stack Next.js admin dashboard starter with authentication and SQLite/PostgreSQL persistence.",
   "scripts": {

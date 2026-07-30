@@ -7,6 +7,9 @@ for published template releases.
 
 ## Unreleased
 
+The first tagged template release is planned as `v0.1.0`; no stable `v1`
+compatibility promise is made yet.
+
 ### Added
 
 - Persistent Product reference implementation for SQLite and PostgreSQL.

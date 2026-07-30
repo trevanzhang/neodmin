@@ -3,6 +3,9 @@
 A reusable full-stack admin foundation built with Next.js 16, React 19,
 TypeScript, Tailwind CSS v4, and shadcn/ui on Base UI primitives.
 
+The current `v0.1.x` line is pre-stable: it is suitable for new projects, but
+template conventions may still evolve before the first stable release.
+
 Neodmin is not a frontend-only or statically hosted dashboard. It is a modular
 monolith: the React UI, Next.js Route Handlers, authentication, server-side
 business services, database repositories, and migrations live in one
@@ -282,8 +285,9 @@ bun run preview:capture
 ```
 
 GitHub Actions initializes and verifies both SQLite and PostgreSQL, runs the
-Chromium end-to-end suite, and builds the application. The pre-push hook runs
-the faster non-browser quality gate.
+Chromium end-to-end suite, builds the application, then builds and boots both
+production container variants against PostgreSQL. The pre-push hook runs the
+faster non-browser quality gate.
 
 ## Environment variables
 
