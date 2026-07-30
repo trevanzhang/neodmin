@@ -22,6 +22,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { Icons } from '@/components/icons';
+import { AppBrand } from './app-brand';
 import { UserNav } from './user-nav';
 
 export default function AppSidebar() {
@@ -40,7 +41,9 @@ export default function AppSidebar() {
 
   return (
     <Sidebar collapsible='icon'>
-      <SidebarHeader />
+      <SidebarHeader className='border-sidebar-border/70 border-b'>
+        <AppBrand />
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className='py-0'>

@@ -1,8 +1,12 @@
 {
   "Metadata": {
-    "title": "Shadcn Dashboard - Next.js 管理后台模板",
-    "titleTemplate": "%s | Shadcn Dashboard",
-    "description": "免费、开源的管理后台起点模板，基于 Next.js 16、shadcn/ui、Tailwind CSS 和 TypeScript 构建。"
+    "title": "Neodmin - 全栈管理后台",
+    "titleTemplate": "%s | Neodmin",
+    "description": "基于 Next.js、Better Auth、SQLite 和 PostgreSQL 构建的全栈管理后台起点模板。"
+  },
+  "App": {
+    "tagline": "全栈管理后台",
+    "goToDashboard": "打开 {name} 仪表盘"
   },
   "LocaleSwitcher": {
     "label": "语言",
@@ -37,8 +41,8 @@
     "goTo": "前往 {name}"
   },
   "Dashboard": {
-    "metadataTitle": "Next Shadcn Dashboard 起步模板",
-    "metadataDesc": "基于 Next.js 和 Shadcn 的基础仪表盘"
+    "metadataTitle": "仪表盘",
+    "metadataDesc": "全栈管理后台"
   },
   "Overview": {
     "welcome": "你好，欢迎回来 👋",

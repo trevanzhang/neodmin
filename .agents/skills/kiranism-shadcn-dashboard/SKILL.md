@@ -1,7 +1,7 @@
 ---
 name: kiranism-shadcn-dashboard
 description: |
-  Guide for building features, localized pages, tables, forms, themes, API routes, and navigation in this Next.js 16 shadcn dashboard template. Use for work under the dashboard, feature modules, mock APIs, the sidebar, or the template cleanup system.
+  Guide for building full-stack features, localized pages, tables, forms, themes, API routes, repositories, and navigation in this Next.js 16 shadcn admin starter. Use for dashboard, feature, persistence, sidebar, or cleanup work.
 ---
 
 # Dashboard Development Guide
@@ -17,7 +17,9 @@ Read the repository `AGENTS.md` first. It is the canonical source for versions, 
 | Feature                | `src/features/<name>/`                            |
 | Shared contracts       | `src/features/<name>/api/types.ts`                |
 | API validation         | `src/features/<name>/api/schemas.ts`              |
-| Server data access     | `src/features/<name>/api/service.ts`              |
+| Server domain layer    | `src/features/<name>/api/service.ts`              |
+| Database repository    | `src/features/<name>/api/repository.ts`           |
+| Database infrastructure | `src/lib/database/`                               |
 | Browser HTTP client    | `src/features/<name>/api/client.ts`               |
 | Server query options   | `src/features/<name>/api/server-queries.ts`       |
 | Browser query options  | `src/features/<name>/api/queries.ts`              |
@@ -33,23 +35,27 @@ Read the repository `AGENTS.md` first. It is the canonical source for versions, 
 
 1. Define entity, filter, response, and mutation payload types in `api/types.ts`.
 2. Define Zod schemas in `api/schemas.ts`; reuse them in Route Handlers.
-3. Add a server-only `api/service.ts`. Only this layer may import a mock store or database client.
-4. Add Route Handlers under `src/app/api/<name>/` and validate params, IDs, content type, and payloads.
-5. Add `api/client.ts` for browser HTTP calls.
-6. Add `api/server-queries.ts` for RSC prefetching.
-7. Add browser `api/queries.ts` and `api/mutations.ts`.
-8. Build components and a localized page under `src/app/[locale]/dashboard`.
-9. Add navigation, English/Chinese messages, and centrally registered icons.
-10. Run `bun run check` and `bun run build`.
+3. Add an application migration and `api/repository.ts` when persistence is required.
+4. Add a server-only `api/service.ts` for authorization and domain orchestration.
+5. Add Route Handlers under `src/app/api/<name>/` and validate params, IDs, content type, and payloads.
+6. Add `api/client.ts` for browser HTTP calls.
+7. Add `api/server-queries.ts` for RSC prefetching.
+8. Add browser `api/queries.ts` and `api/mutations.ts`.
+9. Build components and a localized page under `src/app/[locale]/dashboard`.
+10. Add navigation, English/Chinese messages, and centrally registered icons.
+11. Run `bun run check` and `bun run build`.
 
 ## Boundary
 
 ```text
-Client component -> client.ts -> Route Handler -> service.ts -> backend
-Server component -> server-queries.ts -> service.ts -> backend
+Client component -> client.ts -> Route Handler -> service.ts -> repository/backend
+Server component -> server-queries.ts -> service.ts -> repository/backend
 ```
 
-Never import `service.ts` or a mock store into a client component, browser query, or mutation. Keep `import 'server-only'` at the top of each service.
+Never import `service.ts`, a repository, or database infrastructure into a
+client component, browser query, or mutation. Keep `import 'server-only'` at
+the top of each service. Only server repositories may import
+`src/lib/database/query.ts`.
 
 Use `src/lib/api-client.ts` for typed browser requests and `src/lib/api-route.ts` for Route Handler parsing. Real projects must enforce authentication and authorization at the server boundary; navigation access metadata is not a security mechanism.
 

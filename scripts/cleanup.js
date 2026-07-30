@@ -85,7 +85,6 @@ const FEATURES = {
     files: ['src/components/ui/kanban.tsx'],
     dependencies: [
       '@dnd-kit/core',
-      '@dnd-kit/modifiers',
       '@dnd-kit/sortable',
       '@dnd-kit/utilities'
     ],
@@ -142,6 +141,27 @@ const FEATURES = {
       'SENTRY_AUTH_TOKEN',
       'NEXT_PUBLIC_SENTRY_DISABLED'
     ]
+  }
+};
+
+// ─── Cleanup Presets ────────────────────────────────────────────────
+
+const PRESETS = {
+  minimal: {
+    name: 'Minimal',
+    description: 'Keep the authenticated core, Products, Users, Profile, Overview, and one theme.',
+    features: Object.keys(FEATURES),
+    keepTheme: 'vercel'
+  },
+  standard: {
+    name: 'Standard',
+    description: 'Remove showcase-heavy Kanban, Chat, and example pages.',
+    features: ['kanban', 'chat', 'examples']
+  },
+  showcase: {
+    name: 'Showcase',
+    description: 'Keep every optional feature; no files are removed.',
+    features: []
   }
 };
 
@@ -805,7 +825,12 @@ class FeatureCleanup {
 
     if (this.dryRun) {
       this.log(`Found ${themes.length} themes: ${themes.map((t) => t.value).join(', ')}`);
-      this.log('Would prompt user to pick one theme to keep and remove the rest.');
+      if (this.keepTheme) {
+        const keep = themes.find((theme) => theme.value === this.keepTheme) || themes[0];
+        this.log(`Would keep ${keep.name} (${keep.value}) and remove the rest.`);
+      } else {
+        this.log('Would prompt user to pick one theme to keep and remove the rest.');
+      }
       return;
     }
 
@@ -866,9 +891,6 @@ body {
 }
 
 [data-theme] body {
-  --font-sans: initial;
-  --font-mono: initial;
-  --font-serif: initial;
   font-family: var(--font-sans);
 }
 `,
@@ -931,8 +953,8 @@ export const THEMES = [
     const fontConfigPath = path.join(ROOT, 'src/components/themes/font.config.ts');
     if (!fs.existsSync(fontConfigPath)) return;
 
-    // Vars still referenced after the rewrite (+ the always-kept pair)
-    const needed = new Set(['--font-sans', '--font-mono']);
+    // Font-loader variables still referenced after the rewrite.
+    const needed = new Set();
     const cssFiles = [
       path.join(ROOT, 'src/styles/theme.css'),
       path.join(ROOT, 'src/styles/themes', keptThemeFile)
@@ -968,6 +990,7 @@ export const THEMES = [
         .split(',')
         .map((n) => n.trim())
         .filter((n) => n && !removedFonts.has(n));
+      if (keptNames.length === 0) return '';
       return `import {\n  ${keptNames.join(',\n  ')}\n} from 'next/font/google';`;
     });
 
@@ -978,8 +1001,13 @@ export const THEMES = [
         .split(',')
         .map((e) => e.trim())
         .filter((e) => e && !removedLocals.has(e.replace('.variable', '')));
+      if (keptEntries.length === 0) return "export const fontVariables = '';";
       return `export const fontVariables = cn(\n  ${keptEntries.join(',\n  ')}\n);`;
     });
+
+    if (!source.includes('cn(')) {
+      source = source.replace(/import \{ cn \} from '@\/lib\/utils';\n?/, '');
+    }
 
     source = source.replace(/\n{3,}/g, '\n\n');
     fs.writeFileSync(fontConfigPath, source, 'utf8');
@@ -995,22 +1023,28 @@ function showHelp() {
 
 Usage:
   node scripts/cleanup.js [features...]
+  node scripts/cleanup.js --preset <name>
   node scripts/cleanup.js --interactive
 
 Examples:
   node scripts/cleanup.js kanban chat       # remove multiple at once
+  node scripts/cleanup.js --preset minimal  # keep only the authenticated core
+  node scripts/cleanup.js --dry-run --preset standard
   node scripts/cleanup.js --interactive     # interactive mode
   node scripts/cleanup.js --dry-run kanban  # preview without changing files
   node scripts/cleanup.js --all             # remove all optional features
   node scripts/cleanup.js --list
+  node scripts/cleanup.js --list-presets
   node scripts/cleanup.js --help
 
 Flags:
   --interactive   Select features via interactive prompts
+  --preset NAME   Apply a supported cleanup baseline
   --dry-run       Show what would be changed without modifying any files
   --force         Skip git safety check (not recommended)
   --all           Remove all optional features
   --list          List available features
+  --list-presets  List supported cleanup baselines
   --help          Show this help
 
 Safety:
@@ -1020,6 +1054,11 @@ Safety:
 Available features:
 ${Object.entries(FEATURES)
   .map(([key, value]) => `  - ${key.padEnd(18)} ${value.name}`)
+  .join('\n')}
+
+Available presets:
+${Object.entries(PRESETS)
+  .map(([key, value]) => `  - ${key.padEnd(18)} ${value.description}`)
   .join('\n')}
   `);
 }
@@ -1034,6 +1073,16 @@ function listFeatures() {
     if (value.files?.length) console.log(`    Files: ${value.files.length}`);
     if (value.dependencies?.length) console.log(`    Dependencies: ${value.dependencies.length}`);
     console.log('');
+  }
+}
+
+function listPresets() {
+  console.log('\nSupported cleanup presets:\n');
+  for (const [key, value] of Object.entries(PRESETS)) {
+    const removals = value.features.length > 0 ? value.features.join(', ') : 'none';
+    console.log(`  ${key}`);
+    console.log(`    ${value.description}`);
+    console.log(`    Removes: ${removals}\n`);
   }
 }
 
@@ -1082,13 +1131,47 @@ async function main() {
   const dryRun = args.includes('--dry-run');
   const filteredArgs = args.filter((a) => a !== '--force' && a !== '--dry-run');
 
-  if (filteredArgs.length === 0 || filteredArgs.includes('--help')) {
+  if (filteredArgs.includes('--help')) {
     showHelp();
+    return;
+  }
+
+  if (filteredArgs.includes('--list-presets')) {
+    listPresets();
     return;
   }
 
   if (filteredArgs.includes('--list')) {
     listFeatures();
+    return;
+  }
+
+  const presetIndex = filteredArgs.indexOf('--preset');
+  if (presetIndex !== -1) {
+    const presetName = filteredArgs[presetIndex + 1];
+    const preset = PRESETS[presetName];
+    if (!presetName || presetName.startsWith('-') || !preset) {
+      console.error(
+        `Unknown or missing preset. Choose one of: ${Object.keys(PRESETS).join(', ')}`
+      );
+      process.exitCode = 1;
+      return;
+    }
+    if (preset.features.length === 0) {
+      console.log(`\n${preset.name} preset keeps every optional feature; no changes are needed.\n`);
+      return;
+    }
+    const cleanup = new FeatureCleanup(preset.features, {
+      force,
+      dryRun,
+      keepTheme: preset.keepTheme
+    });
+    await cleanup.cleanup();
+    return;
+  }
+
+  if (filteredArgs.length === 0) {
+    showHelp();
     return;
   }
 
@@ -1098,11 +1181,10 @@ async function main() {
   }
 
   if (filteredArgs.includes('--all')) {
-    const allFeatures = Object.keys(FEATURES);
-    const cleanup = new FeatureCleanup(allFeatures, {
+    const cleanup = new FeatureCleanup(PRESETS.minimal.features, {
       force,
       dryRun,
-      keepTheme: 'vercel'
+      keepTheme: PRESETS.minimal.keepTheme
     });
     await cleanup.cleanup();
     return;

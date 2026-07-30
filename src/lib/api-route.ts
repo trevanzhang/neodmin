@@ -131,18 +131,3 @@ export function apiErrorResponse(error: unknown): NextResponse {
     { status: 500 }
   );
 }
-
-export function requireDemoMutationAccess(): NextResponse | null {
-  if (process.env.NODE_ENV !== 'production' || process.env.ALLOW_DEMO_MUTATIONS === 'true') {
-    return null;
-  }
-
-  return NextResponse.json(
-    {
-      success: false,
-      message:
-        'Demo mutations are disabled in production. Replace this guard with application authorization.'
-    },
-    { status: 403 }
-  );
-}

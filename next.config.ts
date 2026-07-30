@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
       }
     ]
   },
-  transpilePackages: ['geist'],
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production'
   }

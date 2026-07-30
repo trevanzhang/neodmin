@@ -12,6 +12,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { appConfig } from '@/config/app-config';
 import '../../styles/globals.css';
 
 const META_THEME_COLORS = {
@@ -35,6 +36,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'Metadata' });
 
   return {
+    applicationName: appConfig.name,
     ...(process.env.NEXT_PUBLIC_APP_URL
       ? { metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL) }
       : {}),

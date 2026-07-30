@@ -23,7 +23,6 @@ function createFixture() {
         private: true,
         dependencies: {
           '@dnd-kit/core': '1.0.0',
-          '@dnd-kit/modifiers': '1.0.0',
           '@dnd-kit/sortable': '1.0.0',
           '@dnd-kit/utilities': '1.0.0'
         }
@@ -44,6 +43,11 @@ function createFixture() {
   );
   writeFixture(root, 'src/features/kanban/components/kanban-view-page.tsx', 'export default null;\n');
   writeFixture(root, 'src/components/ui/kanban.tsx', 'export {};\n');
+  writeFixture(
+    root,
+    'src/app/[locale]/dashboard/notifications/page.tsx',
+    'export default null;\n'
+  );
   writeFixture(root, 'src/app/[locale]/page.tsx', 'export const sentinel = true;\n');
   return root;
 }
@@ -86,6 +90,67 @@ test('--all skips integrations that are already absent', () => {
       fs.readFileSync(path.join(root, 'src/app/[locale]/page.tsx'), 'utf8'),
       'export const sentinel = true;\n'
     );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('standard preset removes showcase-heavy features but keeps notifications', () => {
+  const root = createFixture();
+  try {
+    runCleanup(root, '--preset', 'standard');
+
+    assert.equal(fs.existsSync(path.join(root, 'src/features/kanban')), false);
+    assert.equal(
+      fs.existsSync(path.join(root, 'src/app/[locale]/dashboard/notifications/page.tsx')),
+      true
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('lists supported presets with their intended removals', () => {
+  const root = createFixture();
+  try {
+    const output = runCleanup(root, '--list-presets');
+
+    assert.match(output, /minimal/);
+    assert.match(output, /standard/);
+    assert.match(output, /showcase/);
+    assert.match(output, /kanban, chat, examples/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('minimal preset dry run reports the theme it will keep', () => {
+  const root = createFixture();
+  try {
+    writeFixture(root, 'src/styles/themes/vercel.css', "[data-theme='vercel'] {}\n");
+    writeFixture(root, 'src/styles/themes/mono.css', "[data-theme='mono'] {}\n");
+
+    const output = runCleanup(root, '--dry-run', '--preset', 'minimal');
+
+    assert.match(output, /Would keep Vercel \(vercel\) and remove the rest/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Sentry replacement config stays aligned with the main Next.js config', () => {
+  const root = createFixture();
+  try {
+    const packagePath = path.join(root, 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+    pkg.dependencies['@sentry/nextjs'] = '1.0.0';
+    fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+
+    runCleanup(root, 'sentry');
+
+    const nextConfig = fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8');
+    assert.match(nextConfig, /serverExternalPackages: \['better-sqlite3'\]/);
+    assert.doesNotMatch(nextConfig, /transpilePackages/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

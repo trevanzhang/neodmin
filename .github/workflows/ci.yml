@@ -30,8 +30,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Initialize SQLite authentication
-        run: bun run auth:setup
+      - name: Initialize SQLite application
+        run: bun run setup
+
+      - name: Diagnose SQLite environment
+        run: bun run doctor
+
+      - name: Verify SQLite Product persistence
+        run: bun run db:check
 
       - name: Run quality checks
         run: bun run check
@@ -46,6 +52,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/neodmin
       BETTER_AUTH_SECRET: 0123456789abcdef0123456789abcdef
       BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
 
     services:
       postgres:
@@ -79,8 +86,17 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Initialize PostgreSQL authentication
-        run: bun run auth:migrate
+      - name: Initialize PostgreSQL application
+        run: |
+          bun run auth:migrate
+          bun run db:migrate
+          bun run db:seed
+
+      - name: Diagnose production environment
+        run: bun run doctor --production
+
+      - name: Verify PostgreSQL Product persistence
+        run: bun run db:check
 
       - name: Validate production authentication config
         run: bun run auth:check-production

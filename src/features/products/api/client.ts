@@ -1,8 +1,10 @@
 import { ApiClientError, apiClient } from '@/lib/api-client';
 import type {
   ProductByIdResponse,
+  ProductDeleteResponse,
   ProductFilters,
   ProductMutationPayload,
+  ProductMutationResponse,
   ProductsResponse
 } from './types';
 
@@ -29,20 +31,23 @@ export async function getProductById(id: number): Promise<ProductByIdResponse> {
   }
 }
 
-export function createProduct(data: ProductMutationPayload) {
-  return apiClient('/products', {
+export function createProduct(data: ProductMutationPayload): Promise<ProductMutationResponse> {
+  return apiClient<ProductMutationResponse>('/products', {
     method: 'POST',
     body: JSON.stringify(data)
   });
 }
 
-export function updateProduct(id: number, data: ProductMutationPayload) {
-  return apiClient(`/products/${id}`, {
+export function updateProduct(
+  id: number,
+  data: ProductMutationPayload
+): Promise<ProductMutationResponse> {
+  return apiClient<ProductMutationResponse>(`/products/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data)
   });
 }
 
-export function deleteProduct(id: number) {
-  return apiClient(`/products/${id}`, { method: 'DELETE' });
+export function deleteProduct(id: number): Promise<ProductDeleteResponse> {
+  return apiClient<ProductDeleteResponse>(`/products/${id}`, { method: 'DELETE' });
 }
