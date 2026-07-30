@@ -45,11 +45,15 @@ bun run lint
 bun run lint:strict
 bun run typecheck
 bun run test
+bun run test:e2e
+bun run test:e2e:ui
 bun run check
 bun run build
 ```
 
 `bun run check` is the non-build quality gate. Pre-push and CI run it before `bun run build`.
+Playwright E2E runs separately with `bun run test:e2e`; install its Chromium
+binary once with `bun run test:e2e:install`.
 
 `bun run init` creates `.env.local` without overwriting an existing file,
 applies both schemas, seeds development data, and runs `bun run doctor`.
@@ -230,6 +234,9 @@ After permanently using cleanup in a derived project, the cleanup script and tem
 ## Tooling and deployment
 
 - OxLint is the linter; Oxfmt is the formatter.
+- Playwright tests live in `e2e/`, use the dedicated SQLite E2E database, and run with one worker.
+- Prefer role, label, and row-scoped locators over implementation-specific CSS selectors.
+- Authentication setup is stored under ignored `playwright/.auth/`; never commit it.
 - Bun version is pinned in `.bun-version`, `package.json`, CI, and Dockerfiles.
 - `.nvmrc` pins the supported Node.js development/runtime line.
 - `Dockerfile` builds with Bun and runs the standalone app on Node.js.

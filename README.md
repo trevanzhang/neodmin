@@ -31,6 +31,7 @@ server runtime and PostgreSQL.
 - A persistent Product CRUD reference with migrations, seed data, filtering, and sorting
 - Validated and authenticated Route Handlers for Products and users
 - A feature cleanup script with regression tests
+- Playwright coverage for administrator sign-in and persistent Product CRUD
 - Node.js and Bun production containers
 
 Products and Better Auth accounts share the configured database while keeping
@@ -218,8 +219,28 @@ bun run build
 bun run check
 ```
 
-GitHub Actions initializes and verifies both SQLite and PostgreSQL before running
-`bun run check` and `bun run build`. The pre-push hook runs the local quality gate.
+Install the Playwright browser once, then run the end-to-end suite:
+
+```bash
+bun run test:e2e:install
+bun run test:e2e
+
+# Optional interactive runner
+bun run test:e2e:ui
+```
+
+Playwright starts the application on port `3100` with its own ignored
+`data/neodmin-e2e.db`, signs in as the seeded administrator, and exercises
+Product creation, editing, persistence, and deletion. It does not reuse the
+normal development database.
+
+If the bundled Chromium download is unavailable but Google Chrome is already
+installed, set `PLAYWRIGHT_USE_SYSTEM_CHROME=true` for a local diagnostic run.
+CI and normal runs continue to use Playwright's pinned Chromium build.
+
+GitHub Actions initializes and verifies both SQLite and PostgreSQL, runs the
+Chromium end-to-end suite, and builds the application. The pre-push hook runs
+the faster non-browser quality gate.
 
 ## Environment variables
 
