@@ -1,8 +1,12 @@
 {
   "Metadata": {
-    "title": "Shadcn Dashboard - Next.js 管理后台模板",
-    "titleTemplate": "%s | Shadcn Dashboard",
-    "description": "免费、开源的管理后台起点模板，基于 Next.js 16、shadcn/ui、Tailwind CSS 和 TypeScript 构建。"
+    "title": "Neodmin - 全栈管理后台",
+    "titleTemplate": "%s | Neodmin",
+    "description": "基于 Next.js、Better Auth、SQLite 和 PostgreSQL 构建的全栈管理后台起点模板。"
+  },
+  "App": {
+    "tagline": "全栈管理后台",
+    "goToDashboard": "打开 {name} 仪表盘"
   },
   "LocaleSwitcher": {
     "label": "语言",
@@ -37,8 +41,8 @@
     "goTo": "前往 {name}"
   },
   "Dashboard": {
-    "metadataTitle": "Next Shadcn Dashboard 起步模板",
-    "metadataDesc": "基于 Next.js 和 Shadcn 的基础仪表盘"
+    "metadataTitle": "仪表盘",
+    "metadataDesc": "全栈管理后台"
   },
   "Overview": {
     "welcome": "你好，欢迎回来 👋",
@@ -282,6 +286,12 @@
     "browse": "浏览",
     "searchPlaceholder": "搜索图标...",
     "noIcons": "未找到匹配 \"{search}\" 的图标"
+  },
+  "Errors": {
+    "title": "页面加载失败",
+    "description": "服务器返回了意外错误。请重试；如果问题持续出现，请检查服务端日志。",
+    "reference": "错误编号：{id}",
+    "retry": "重试"
   },
   "NotFound": {
     "title": "页面未找到",

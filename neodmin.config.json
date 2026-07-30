@@ -1,0 +1,8 @@
+{
+  "$schema": "./neodmin.config.schema.json",
+  "appName": "Neodmin",
+  "description": "A full-stack Next.js admin dashboard starter with authentication and SQLite/PostgreSQL persistence.",
+  "repositoryUrl": "https://github.com/trevanzhang/neodmin",
+  "defaultLocale": "zh",
+  "defaultTheme": "vercel"
+}

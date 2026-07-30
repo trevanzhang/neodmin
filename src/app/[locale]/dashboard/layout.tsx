@@ -38,15 +38,16 @@ export default async function DashboardLayout({ children, params }: LayoutProps)
   const session = await getCurrentSession();
   if (!session) {
     redirect({ href: '/auth/sign-in', locale });
+    return null;
   }
 
   // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
   return (
-    <KBar>
+    <KBar role={session.user.role}>
       <SidebarProvider defaultOpen={defaultOpen}>
-        <AppSidebar />
+        <AppSidebar role={session.user.role} user={session.user} />
         <SidebarInset>
           <Header />
           <InfobarProvider defaultOpen={false}>

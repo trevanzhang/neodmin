@@ -12,9 +12,13 @@ application uses:
 file:./data/neodmin.db
 ```
 
-`bun run dev` runs `auth:setup` first, which applies the current Better Auth
-schema and creates the development administrator when it does not already
-exist:
+For a fresh checkout, run `bun run init`. It creates `.env.local` only when
+the file is absent, applies both schemas, creates development seed data, and
+runs the environment doctor.
+
+`bun run dev` runs the combined `setup` command first. It applies the Better
+Auth and application schemas, creates the development administrator when it
+does not already exist, and seeds Products when their table is empty:
 
 ```text
 Email: admin@example.com
@@ -22,7 +26,7 @@ Password: ChangeMe123!
 ```
 
 The database directory is ignored by Git and Docker. SQLite is for local
-evaluation only; it is not a supported production deployment.
+development only; it is not a supported production deployment.
 
 Useful commands:
 
@@ -30,6 +34,8 @@ Useful commands:
 bun run auth:migrate
 bun run auth:seed
 bun run auth:setup
+bun run setup
+bun run doctor
 ```
 
 Override the seeded account with `AUTH_SEED_EMAIL`, `AUTH_SEED_NAME`, and
@@ -58,12 +64,14 @@ Configure the application:
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/neodmin
 BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters
 BETTER_AUTH_URL=https://admin.example.com
+NEXT_PUBLIC_APP_URL=https://admin.example.com
 ```
 
 Apply the schema and create the first administrator:
 
 ```bash
 bun run auth:migrate
+bun run db:migrate
 
 AUTH_SEED_EMAIL=admin@example.com
 AUTH_SEED_NAME=Administrator
@@ -74,9 +82,17 @@ bun run auth:seed
 The production start command and both Docker images reject SQLite, a missing
 database URL, or a Better Auth secret shorter than 32 characters.
 
-SQLite demo data is not automatically promoted to PostgreSQL. Initialize a
-fresh production database and create the intended administrator instead of
-copying demo accounts.
+Run `bun run doctor --production` with the deployment environment loaded to
+check those requirements, public URLs, database connectivity, and the minimum
+Auth/Product schema before starting the application. The doctor is read-only.
+
+SQLite data is not automatically promoted to PostgreSQL. Initialize a fresh
+production database and create the intended administrator instead of copying
+development accounts.
+
+Application migrations are independent from Better Auth migrations. See
+[Database lifecycle](./database.md) for Product migration, seed, reset, and
+verification commands.
 
 ## Authorization boundaries
 

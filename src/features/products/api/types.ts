@@ -11,6 +11,14 @@ export const PRODUCT_CATEGORIES = [
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
+export const PRODUCT_SORT_FIELDS = [
+  'name',
+  'category',
+  'price',
+  'created_at',
+  'updated_at'
+] as const;
+
 export interface Product {
   photo_url: string;
   name: string;
@@ -57,4 +65,20 @@ export type ProductMutationPayload = {
   category: ProductCategory;
   price: number;
   description: string;
+};
+
+export type ProductMutationResponse =
+  | {
+      success: true;
+      message: string;
+      product: Product;
+    }
+  | {
+      success: false;
+      message: string;
+    };
+
+export type ProductDeleteResponse = {
+  success: boolean;
+  message: string;
 };

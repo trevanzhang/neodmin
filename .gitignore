@@ -10,6 +10,10 @@ pnpm-lock.yaml
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.auth/
 
 # local authentication database
 /data/

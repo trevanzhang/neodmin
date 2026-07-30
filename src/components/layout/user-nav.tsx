@@ -16,21 +16,19 @@ import { authClient } from '@/lib/auth-client';
 import { useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 
-export function UserNav() {
+interface UserNavProps {
+  user: {
+    name: string;
+    email: string;
+    image?: string | null;
+  };
+}
+
+export function UserNav({ user }: UserNavProps) {
   const t = useTranslations();
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
 
-  if (isPending || !session) {
-    return (
-      <SidebarMenuButton size='lg' disabled>
-        <Icons.spinner className='animate-spin' />
-        <span>{t('Common.loading')}</span>
-      </SidebarMenuButton>
-    );
-  }
-
-  const initials = session.user.name
+  const initials = user.name
     .split(/\s+/)
     .map((part) => part[0])
     .join('')
@@ -54,12 +52,12 @@ export function UserNav() {
         }
       >
         <Avatar className='size-8 rounded-lg'>
-          {session.user.image && <AvatarImage src={session.user.image} alt={session.user.name} />}
+          {user.image && <AvatarImage src={user.image} alt={user.name} />}
           <AvatarFallback className='rounded-lg'>{initials}</AvatarFallback>
         </Avatar>
         <div className='grid flex-1 text-left text-sm leading-tight'>
-          <span className='truncate font-medium'>{session.user.name}</span>
-          <span className='text-muted-foreground truncate text-xs'>{session.user.email}</span>
+          <span className='truncate font-medium'>{user.name}</span>
+          <span className='text-muted-foreground truncate text-xs'>{user.email}</span>
         </div>
         <Icons.chevronsUpDown className='ml-auto size-4' />
       </DropdownMenuTrigger>
@@ -72,8 +70,8 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuLabel className='font-normal'>
             <div className='flex flex-col gap-1'>
-              <span className='font-medium'>{session.user.name}</span>
-              <span className='text-muted-foreground text-xs'>{session.user.email}</span>
+              <span className='font-medium'>{user.name}</span>
+              <span className='text-muted-foreground text-xs'>{user.email}</span>
             </div>
           </DropdownMenuLabel>
         </DropdownMenuGroup>

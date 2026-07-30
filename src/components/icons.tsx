@@ -26,7 +26,6 @@ import {
   IconClipboardText,
   IconClock,
   IconCode,
-  IconCommand,
   IconCreditCard,
   IconDeviceLaptop,
   IconDots,
@@ -93,6 +92,26 @@ import {
 
 export type Icon = React.ComponentType<IconProps>;
 
+function NeodminLogo({ className, size = 24, stroke = 2.25, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox='0 0 24 24'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth={stroke}
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      className={className}
+      {...props}
+    >
+      <path d='M6 18V6l12 12V6' />
+      <circle cx='18' cy='6' r='1.25' fill='currentColor' stroke='none' />
+    </svg>
+  );
+}
+
 export const Icons = {
   // General
   language: IconLanguage,
@@ -142,7 +161,7 @@ export const Icons = {
   // Brand
   github: IconBrandGithub,
   twitter: IconBrandTwitter,
-  logo: IconCommand,
+  logo: NeodminLogo,
 
   // Communication
   chat: IconMessage,

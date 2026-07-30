@@ -1,8 +1,12 @@
 {
   "Metadata": {
-    "title": "Shadcn Dashboard - Next.js Admin Dashboard Template",
-    "titleTemplate": "%s | Shadcn Dashboard",
-    "description": "Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript."
+    "title": "Neodmin - Full-stack Admin Dashboard",
+    "titleTemplate": "%s | Neodmin",
+    "description": "A full-stack admin dashboard starter built with Next.js, Better Auth, SQLite, and PostgreSQL."
+  },
+  "App": {
+    "tagline": "Full-stack admin",
+    "goToDashboard": "Open {name} dashboard"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -37,8 +41,8 @@
     "goTo": "Go to {name}"
   },
   "Dashboard": {
-    "metadataTitle": "Next Shadcn Dashboard Starter",
-    "metadataDesc": "Basic dashboard with Next.js and Shadcn"
+    "metadataTitle": "Dashboard",
+    "metadataDesc": "Full-stack administration dashboard"
   },
   "Overview": {
     "welcome": "Hi, Welcome back 👋",
@@ -282,6 +286,12 @@
     "browse": "Browse",
     "searchPlaceholder": "Search icons...",
     "noIcons": "No icons found matching \"{search}\""
+  },
+  "Errors": {
+    "title": "This page could not be loaded",
+    "description": "The server returned an unexpected error. Try the request again; if it keeps failing, check the server logs.",
+    "reference": "Error reference: {id}",
+    "retry": "Try again"
   },
   "NotFound": {
     "title": "Page Not Found",

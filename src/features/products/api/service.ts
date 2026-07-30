@@ -1,43 +1,76 @@
-// ============================================================
-// Product Service — server-side Data Access Layer
-// ============================================================
-// Server Components and Route Handlers call this module directly.
-// Browser queries and mutations use client.ts, which calls the Route Handlers.
-//
-// Pick your pattern and replace the function bodies below:
-//
-// Replace the mock calls below with your ORM or upstream API. Keep this module
-// server-only so RSC prefetching never makes an HTTP request back into this app.
-//
-// Current: Mock (in-memory fake data for demo/prototyping)
-// ============================================================
-
 import 'server-only';
 
-import { fakeProducts } from '@/constants/mock-api';
+import { requireCurrentSession } from '@/lib/auth/session';
+import {
+  deleteProductRecord,
+  findProductRecord,
+  insertProductRecord,
+  listProductRecords,
+  updateProductRecord
+} from './repository';
 import type {
-  ProductFilters,
-  ProductsResponse,
   ProductByIdResponse,
-  ProductMutationPayload
+  ProductDeleteResponse,
+  ProductFilters,
+  ProductMutationPayload,
+  ProductMutationResponse,
+  ProductsResponse
 } from './types';
 
 export async function getProducts(filters: ProductFilters): Promise<ProductsResponse> {
-  return fakeProducts.getProducts(filters);
+  await requireCurrentSession();
+  const result = await listProductRecords(filters);
+  return {
+    success: true,
+    time: new Date().toISOString(),
+    message: 'Products loaded successfully',
+    total_products: result.total,
+    offset: result.offset,
+    limit: result.limit,
+    products: result.products
+  };
 }
 
 export async function getProductById(id: number): Promise<ProductByIdResponse> {
-  return fakeProducts.getProductById(id);
+  await requireCurrentSession();
+  const product = await findProductRecord(id);
+  return product
+    ? {
+        success: true,
+        time: new Date().toISOString(),
+        message: `Product with ID ${id} found`,
+        product
+      }
+    : { success: false, message: `Product with ID ${id} not found` };
 }
 
-export async function createProduct(data: ProductMutationPayload) {
-  return fakeProducts.createProduct(data);
+export async function createProduct(
+  data: ProductMutationPayload
+): Promise<ProductMutationResponse> {
+  await requireCurrentSession();
+  return {
+    success: true,
+    message: 'Product created successfully',
+    product: await insertProductRecord(data)
+  };
 }
 
-export async function updateProduct(id: number, data: ProductMutationPayload) {
-  return fakeProducts.updateProduct(id, data);
+export async function updateProduct(
+  id: number,
+  data: ProductMutationPayload
+): Promise<ProductMutationResponse> {
+  await requireCurrentSession();
+  const product = await updateProductRecord(id, data);
+  return product
+    ? { success: true, message: 'Product updated successfully', product }
+    : { success: false, message: `Product with ID ${id} not found` };
 }
 
-export async function deleteProduct(id: number) {
-  return fakeProducts.deleteProduct(id);
+export async function deleteProduct(id: number): Promise<ProductDeleteResponse> {
+  await requireCurrentSession();
+  const deleted = await deleteProductRecord(id);
+  return {
+    success: deleted,
+    message: deleted ? 'Product deleted successfully' : `Product with ID ${id} not found`
+  };
 }

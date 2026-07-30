@@ -10,7 +10,7 @@ When adding a new theme, follow this journey:
 2. **Import theme** → Add `@import` to `src/styles/theme.css`
 3. **Register theme** → Add to `THEMES` array in `src/components/themes/theme.config.ts`
 4. **Add fonts (if needed)** → Import fonts in `src/components/themes/font.config.ts` if using custom Google Fonts
-5. **Set as default (optional)** → Update `DEFAULT_THEME` in `src/components/themes/active-theme.tsx`
+5. **Set as default (optional)** → Update `DEFAULT_THEME` in `src/components/themes/theme.config.ts`
 
 See the **Step-by-Step Guide** section below for detailed instructions.
 
@@ -18,7 +18,7 @@ See the **Step-by-Step Guide** section below for detailed instructions.
 
 To make your new theme the default (so it loads automatically without the theme switcher):
 
-1. Open `src/components/themes/active-theme.tsx`
+1. Open `src/components/themes/theme.config.ts`
 2. Change line 12: `const DEFAULT_THEME = 'your-theme-name';`
 3. Save and restart your dev server
 
@@ -77,9 +77,9 @@ Each theme file must follow this structure:
 
   /* Typography */
   /* Option 1: Use fonts from next/font/google (recommended) */
-  --font-sans: 'Font Name', sans-serif; /* Use the font's display name */
+  --font-sans: var(--font-your-name), sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-mono: 'Mono Font Name', monospace;
+  --font-mono: var(--font-your-mono), monospace;
 
   /* Option 2: Use system fonts */
   /* --font-sans: ui-sans-serif, system-ui, -apple-system, sans-serif; */
@@ -301,18 +301,18 @@ export const fontVariables = cn(
 );
 ```
 
-4. **Use the font in your theme CSS** by its display name (not the CSS variable):
+4. **Use the loader variable in your theme CSS**:
 
 ```css
 [data-theme='your-theme-name'] {
-  --font-sans: 'Your Font Name', sans-serif; /* Use the actual font name */
+  --font-sans: var(--font-your-name), sans-serif;
   --font-mono: 'Your Mono Font', monospace;
 }
 ```
 
 **Important Notes:**
 
-- Use the font's **display name** in CSS (e.g., `'Geist'`, `'Architects Daughter'`), not the CSS variable
+- Use the configured `next/font` CSS variable so the generated font family is applied consistently
 - The font must be imported in `font.config.ts` for it to be loaded by Next.js
 - Font variables from `font.config.ts` are automatically applied to the body via `layout.tsx`
 - You can use any Google Font available in `next/font/google`
@@ -361,7 +361,7 @@ When adding a new theme, you'll work with these files in this order:
 2. ✅ `src/styles/theme.css` - Import your theme file
 3. ✅ `src/components/themes/theme.config.ts` - Add theme to `THEMES` array
 4. ⚠️ `src/components/themes/font.config.ts` - Add fonts only if needed
-5. ⚠️ `src/components/themes/active-theme.tsx` - Set as default only if desired
+5. ⚠️ `src/components/themes/theme.config.ts` - Set as default only if desired
 
 ## Required Tokens
 
@@ -540,18 +540,18 @@ export const fontVariables = cn(
 );
 ```
 
-4. **Use in your theme CSS** with the font's display name:
+4. **Use the loader variable in your theme CSS**:
 
 ```css
 [data-theme='your-theme'] {
-  --font-sans: 'Roboto', sans-serif; /* Use display name, not CSS variable */
+  --font-sans: var(--font-roboto), sans-serif;
   --font-mono: 'Roboto Mono', monospace;
 }
 ```
 
 ### Important Notes
 
-- **Font names**: Use the font's display name in CSS (e.g., `'Roboto'`, `'Open Sans'`), not the CSS variable name
+- **Font variables**: Use the variable configured in `font.config.ts` (for example `var(--font-roboto)`)
 - **Font loading**: Fonts must be imported in `font.config.ts` to be loaded by Next.js
 - **Automatic application**: Font variables are automatically applied to the body element via `layout.tsx`
 - **Available fonts**: Check [Next.js Font Optimization](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) for available Google Fonts
@@ -581,7 +581,7 @@ export const fontVariables = cn(
 
 ```css
 [data-theme='notebook'] {
-  --font-sans: 'Architects Daughter', sans-serif;
+  --font-sans: var(--font-architects-daughter), sans-serif;
 }
 ```
 

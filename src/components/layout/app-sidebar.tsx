@@ -22,13 +22,23 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { Icons } from '@/components/icons';
+import { AppBrand } from './app-brand';
 import { UserNav } from './user-nav';
 
-export default function AppSidebar() {
+interface AppSidebarProps {
+  role?: string | null;
+  user: {
+    name: string;
+    email: string;
+    image?: string | null;
+  };
+}
+
+export default function AppSidebar({ role, user }: AppSidebarProps) {
   const pathname = usePathname();
   const { isOpen } = useMediaQuery();
   const t = useTranslations();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const filteredGroups = useFilteredNavGroups(navGroups, role);
 
   // 翻译 nav 标签：优先用 i18nKey，否则回退 title
   const navLabel = (item: { title: string; i18nKey?: string }) =>
@@ -40,7 +50,9 @@ export default function AppSidebar() {
 
   return (
     <Sidebar collapsible='icon'>
-      <SidebarHeader />
+      <SidebarHeader className='border-sidebar-border/70 border-b'>
+        <AppBrand />
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className='py-0'>
@@ -110,7 +122,7 @@ export default function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <UserNav />
+            <UserNav user={user} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

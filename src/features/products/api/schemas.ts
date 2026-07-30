@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { PRODUCT_CATEGORIES } from './types';
+import { PRODUCT_CATEGORIES, PRODUCT_SORT_FIELDS } from './types';
 
 const productCategorySet = new Set<string>(PRODUCT_CATEGORIES);
+const productSortFieldSet = new Set<string>(PRODUCT_SORT_FIELDS);
 
 const categoriesSchema = z
   .string()
@@ -30,7 +31,7 @@ const sortSchema = z
             item &&
             typeof item === 'object' &&
             typeof item.id === 'string' &&
-            item.id.length <= 50 &&
+            productSortFieldSet.has(item.id) &&
             typeof item.desc === 'boolean'
         )
       );
@@ -53,7 +54,7 @@ export const productMutationPayloadSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
     category: z.enum(PRODUCT_CATEGORIES),
-    price: z.number().finite().min(0),
-    description: z.string().trim().min(10).max(2_000)
+    price: z.number().finite().min(0).max(99_999_999.99).multipleOf(0.01),
+    description: z.string().trim().min(10).max(500)
   })
   .strict();

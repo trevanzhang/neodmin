@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { admin } from 'better-auth/plugins';
+import { appConfig } from '@/config/app-config';
 import { authDatabase } from './database';
 
 const DEVELOPMENT_SECRET = 'neodmin-development-secret-change-before-production';
@@ -37,7 +38,7 @@ function getAuthBaseURL():
 }
 
 export const auth = betterAuth({
-  appName: 'Neodmin',
+  appName: appConfig.name,
   database: authDatabase,
   secret: getAuthSecret(),
   baseURL: getAuthBaseURL(),

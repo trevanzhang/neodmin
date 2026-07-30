@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { SignInForm } from '@/features/auth/components/sign-in-form';
 import { getCurrentSession } from '@/lib/auth/session';
 import { redirect } from '@/i18n/navigation';
@@ -34,7 +34,7 @@ export default async function SignInPage({ params }: { params: Promise<{ locale:
     <main className='bg-muted/30 flex min-h-screen items-center justify-center px-4 py-12'>
       <Card className='w-full max-w-md'>
         <CardHeader>
-          <CardTitle className='text-2xl'>{t('title')}</CardTitle>
+          <h1 className='text-2xl leading-none font-semibold'>{t('title')}</h1>
           <CardDescription>{t('description')}</CardDescription>
         </CardHeader>
         <CardContent className='space-y-4'>

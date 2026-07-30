@@ -85,7 +85,6 @@ const FEATURES = {
     files: ['src/components/ui/kanban.tsx'],
     dependencies: [
       '@dnd-kit/core',
-      '@dnd-kit/modifiers',
       '@dnd-kit/sortable',
       '@dnd-kit/utilities'
     ],
@@ -142,6 +141,27 @@ const FEATURES = {
       'SENTRY_AUTH_TOKEN',
       'NEXT_PUBLIC_SENTRY_DISABLED'
     ]
+  }
+};
+
+// ─── Cleanup Presets ────────────────────────────────────────────────
+
+const PRESETS = {
+  minimal: {
+    name: 'Minimal',
+    description: 'Keep the authenticated core, Products, Users, Profile, Overview, and one theme.',
+    features: Object.keys(FEATURES),
+    keepTheme: 'vercel'
+  },
+  standard: {
+    name: 'Standard',
+    description: 'Remove showcase-heavy Kanban, Chat, and example pages.',
+    features: ['kanban', 'chat', 'examples']
+  },
+  showcase: {
+    name: 'Showcase',
+    description: 'Keep every optional feature; no files are removed.',
+    features: []
   }
 };
 
@@ -803,9 +823,22 @@ class FeatureCleanup {
       return;
     }
 
+    if (this.keepTheme && !themes.some((theme) => theme.value === this.keepTheme)) {
+      throw new Error(
+        `Unknown theme "${this.keepTheme}". Choose one of: ${themes
+          .map((theme) => theme.value)
+          .join(', ')}.`
+      );
+    }
+
     if (this.dryRun) {
       this.log(`Found ${themes.length} themes: ${themes.map((t) => t.value).join(', ')}`);
-      this.log('Would prompt user to pick one theme to keep and remove the rest.');
+      if (this.keepTheme) {
+        const keep = themes.find((theme) => theme.value === this.keepTheme);
+        this.log(`Would keep ${keep.name} (${keep.value}) and remove the rest.`);
+      } else {
+        this.log('Would prompt user to pick one theme to keep and remove the rest.');
+      }
       return;
     }
 
@@ -840,6 +873,20 @@ class FeatureCleanup {
 
     this.log(`Keeping: ${keep.name} (${keep.value})`);
 
+    const templateConfigPath = path.join(ROOT, 'neodmin.config.json');
+    if (fs.existsSync(templateConfigPath)) {
+      const templateConfig = JSON.parse(fs.readFileSync(templateConfigPath, 'utf8'));
+      if (templateConfig.defaultTheme !== keep.value) {
+        templateConfig.defaultTheme = keep.value;
+        fs.writeFileSync(
+          templateConfigPath,
+          JSON.stringify(templateConfig, null, 2) + '\n',
+          'utf8'
+        );
+        this.log('鉁?Updated: neodmin.config.json defaultTheme');
+      }
+    }
+
     // Delete other theme CSS files
     for (const theme of toRemove) {
       const filePath = path.join(themesDir, theme.file);
@@ -866,9 +913,6 @@ body {
 }
 
 [data-theme] body {
-  --font-sans: initial;
-  --font-mono: initial;
-  --font-serif: initial;
   font-family: var(--font-sans);
 }
 `,
@@ -881,11 +925,13 @@ body {
     if (fs.existsSync(themeConfigPath)) {
       fs.writeFileSync(
         themeConfigPath,
-        `/**
+        `import { templateConfig } from '@/config/template-config';
+
+/**
  * Default theme that loads when no user preference is set
  * Change this value to set a different default theme
  */
-export const DEFAULT_THEME = '${keep.value}';
+export const DEFAULT_THEME = templateConfig.defaultTheme;
 
 export const THEMES = [
   {
@@ -931,8 +977,8 @@ export const THEMES = [
     const fontConfigPath = path.join(ROOT, 'src/components/themes/font.config.ts');
     if (!fs.existsSync(fontConfigPath)) return;
 
-    // Vars still referenced after the rewrite (+ the always-kept pair)
-    const needed = new Set(['--font-sans', '--font-mono']);
+    // Font-loader variables still referenced after the rewrite.
+    const needed = new Set();
     const cssFiles = [
       path.join(ROOT, 'src/styles/theme.css'),
       path.join(ROOT, 'src/styles/themes', keptThemeFile)
@@ -968,6 +1014,7 @@ export const THEMES = [
         .split(',')
         .map((n) => n.trim())
         .filter((n) => n && !removedFonts.has(n));
+      if (keptNames.length === 0) return '';
       return `import {\n  ${keptNames.join(',\n  ')}\n} from 'next/font/google';`;
     });
 
@@ -978,8 +1025,13 @@ export const THEMES = [
         .split(',')
         .map((e) => e.trim())
         .filter((e) => e && !removedLocals.has(e.replace('.variable', '')));
+      if (keptEntries.length === 0) return "export const fontVariables = '';";
       return `export const fontVariables = cn(\n  ${keptEntries.join(',\n  ')}\n);`;
     });
+
+    if (!source.includes('cn(')) {
+      source = source.replace(/import \{ cn \} from '@\/lib\/utils';\n?/, '');
+    }
 
     source = source.replace(/\n{3,}/g, '\n\n');
     fs.writeFileSync(fontConfigPath, source, 'utf8');
@@ -995,22 +1047,30 @@ function showHelp() {
 
 Usage:
   node scripts/cleanup.js [features...]
+  node scripts/cleanup.js --preset <name>
   node scripts/cleanup.js --interactive
 
 Examples:
   node scripts/cleanup.js kanban chat       # remove multiple at once
+  node scripts/cleanup.js --preset minimal  # keep only the authenticated core
+  node scripts/cleanup.js --dry-run --preset standard
   node scripts/cleanup.js --interactive     # interactive mode
   node scripts/cleanup.js --dry-run kanban  # preview without changing files
   node scripts/cleanup.js --all             # remove all optional features
   node scripts/cleanup.js --list
+  node scripts/cleanup.js --list-presets
   node scripts/cleanup.js --help
 
 Flags:
   --interactive   Select features via interactive prompts
+  --preset NAME   Apply a supported cleanup baseline
+  --keep-theme NAME
+                  Keep this theme when removing extra themes
   --dry-run       Show what would be changed without modifying any files
   --force         Skip git safety check (not recommended)
   --all           Remove all optional features
   --list          List available features
+  --list-presets  List supported cleanup baselines
   --help          Show this help
 
 Safety:
@@ -1020,6 +1080,11 @@ Safety:
 Available features:
 ${Object.entries(FEATURES)
   .map(([key, value]) => `  - ${key.padEnd(18)} ${value.name}`)
+  .join('\n')}
+
+Available presets:
+${Object.entries(PRESETS)
+  .map(([key, value]) => `  - ${key.padEnd(18)} ${value.description}`)
   .join('\n')}
   `);
 }
@@ -1034,6 +1099,16 @@ function listFeatures() {
     if (value.files?.length) console.log(`    Files: ${value.files.length}`);
     if (value.dependencies?.length) console.log(`    Dependencies: ${value.dependencies.length}`);
     console.log('');
+  }
+}
+
+function listPresets() {
+  console.log('\nSupported cleanup presets:\n');
+  for (const [key, value] of Object.entries(PRESETS)) {
+    const removals = value.features.length > 0 ? value.features.join(', ') : 'none';
+    console.log(`  ${key}`);
+    console.log(`    ${value.description}`);
+    console.log(`    Removes: ${removals}\n`);
   }
 }
 
@@ -1080,15 +1155,62 @@ async function main() {
   const args = process.argv.slice(2);
   const force = args.includes('--force');
   const dryRun = args.includes('--dry-run');
-  const filteredArgs = args.filter((a) => a !== '--force' && a !== '--dry-run');
+  const keepThemeIndex = args.indexOf('--keep-theme');
+  const keepTheme = keepThemeIndex === -1 ? undefined : args[keepThemeIndex + 1];
+  if (keepThemeIndex !== -1 && (!keepTheme || keepTheme.startsWith('-'))) {
+    console.error('--keep-theme requires a theme name.');
+    process.exitCode = 1;
+    return;
+  }
+  const filteredArgs = args.filter(
+    (argument, index) =>
+      argument !== '--force' &&
+      argument !== '--dry-run' &&
+      index !== keepThemeIndex &&
+      index !== keepThemeIndex + 1
+  );
 
-  if (filteredArgs.length === 0 || filteredArgs.includes('--help')) {
+  if (filteredArgs.includes('--help')) {
     showHelp();
+    return;
+  }
+
+  if (filteredArgs.includes('--list-presets')) {
+    listPresets();
     return;
   }
 
   if (filteredArgs.includes('--list')) {
     listFeatures();
+    return;
+  }
+
+  const presetIndex = filteredArgs.indexOf('--preset');
+  if (presetIndex !== -1) {
+    const presetName = filteredArgs[presetIndex + 1];
+    const preset = PRESETS[presetName];
+    if (!presetName || presetName.startsWith('-') || !preset) {
+      console.error(
+        `Unknown or missing preset. Choose one of: ${Object.keys(PRESETS).join(', ')}`
+      );
+      process.exitCode = 1;
+      return;
+    }
+    if (preset.features.length === 0) {
+      console.log(`\n${preset.name} preset keeps every optional feature; no changes are needed.\n`);
+      return;
+    }
+    const cleanup = new FeatureCleanup(preset.features, {
+      force,
+      dryRun,
+      keepTheme: keepTheme || preset.keepTheme
+    });
+    await cleanup.cleanup();
+    return;
+  }
+
+  if (filteredArgs.length === 0) {
+    showHelp();
     return;
   }
 
@@ -1098,18 +1220,17 @@ async function main() {
   }
 
   if (filteredArgs.includes('--all')) {
-    const allFeatures = Object.keys(FEATURES);
-    const cleanup = new FeatureCleanup(allFeatures, {
+    const cleanup = new FeatureCleanup(PRESETS.minimal.features, {
       force,
       dryRun,
-      keepTheme: 'vercel'
+      keepTheme: keepTheme || PRESETS.minimal.keepTheme
     });
     await cleanup.cleanup();
     return;
   }
 
   const features = filteredArgs.filter((a) => !a.startsWith('-'));
-  const cleanup = new FeatureCleanup(features, { force, dryRun });
+  const cleanup = new FeatureCleanup(features, { force, dryRun, keepTheme });
   await cleanup.cleanup();
 }
 

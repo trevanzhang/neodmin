@@ -1,6 +1,5 @@
 'use client';
 
-import { authClient } from '@/lib/auth-client';
 import type { NavGroup, NavItem } from '@/types';
 import { useMemo } from 'react';
 
@@ -27,15 +26,11 @@ function filterItems(items: NavItem[], roles: Set<string>): NavItem[] {
     .filter((item) => item.url !== '#' || (item.items?.length ?? 0) > 0);
 }
 
-export function useFilteredNavItems(items: NavItem[]) {
-  const { data: session } = authClient.useSession();
-  const roleValue = session?.user.role;
+export function useFilteredNavItems(items: NavItem[], roleValue?: string | null) {
   return useMemo(() => filterItems(items, getRoles(roleValue)), [items, roleValue]);
 }
 
-export function useFilteredNavGroups(groups: NavGroup[]) {
-  const { data: session } = authClient.useSession();
-  const roleValue = session?.user.role;
+export function useFilteredNavGroups(groups: NavGroup[], roleValue?: string | null) {
   return useMemo(
     () =>
       groups

@@ -1,12 +1,13 @@
 import { buttonVariants } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
+import { appConfig } from '@/config/app-config';
 import { cn } from '@/lib/utils';
 
 export default function CtaGithub() {
   return (
     <a
-      aria-label='View on GitHub'
-      href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
+      aria-label={`View ${appConfig.name} on GitHub`}
+      href={appConfig.repositoryUrl}
       rel='noopener noreferrer'
       target='_blank'
       className={cn(

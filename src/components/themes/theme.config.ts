@@ -1,8 +1,10 @@
+import { templateConfig } from '@/config/template-config';
+
 /**
  * Default theme that loads when no user preference is set
  * Change this value to set a different default theme
  */
-export const DEFAULT_THEME = 'vercel';
+export const DEFAULT_THEME = templateConfig.defaultTheme;
 
 export const THEMES = [
   {

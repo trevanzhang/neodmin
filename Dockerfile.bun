@@ -6,6 +6,15 @@ FROM oven/bun:1.3.14 AS dependencies
 
 WORKDIR /app
 
+# better-sqlite3 falls back to a source build when Bun cannot use its Node
+# prebuild. Keep the native toolchain in this intermediate stage only.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        build-essential \
+        node-gyp \
+        python3 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Copy package-related files to leverage Docker cache
 COPY package.json bun.lock* ./
 
@@ -64,5 +73,8 @@ COPY --from=builder --chown=bun:bun /app/scripts/check-auth-production.mjs ./scr
 USER bun
 
 EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD bun -e "fetch('http://127.0.0.1:3000/api/health').then((response) => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"
 
 CMD ["sh", "-c", "bun scripts/check-auth-production.mjs && bun server.js"]
