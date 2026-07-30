@@ -1,7 +1,8 @@
+import { templateConfig } from './template-config';
+
 export const appConfig = {
-  name: 'Neodmin',
-  description:
-    'A full-stack Next.js admin dashboard starter with authentication and SQLite/PostgreSQL persistence.',
+  name: templateConfig.appName,
+  description: templateConfig.description,
   dashboardHome: '/dashboard/overview',
-  repositoryUrl: 'https://github.com/trevanzhang/neodmin'
+  repositoryUrl: templateConfig.repositoryUrl
 } as const;

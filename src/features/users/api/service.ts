@@ -62,6 +62,7 @@ function getSort(filters: UserFilters): {
 }
 
 export async function getUsers(filters: UserFilters): Promise<UsersResponse> {
+  await requireAdminSession();
   const page = filters.page ?? 1;
   const limit = filters.limit ?? 10;
   const offset = (page - 1) * limit;
@@ -103,6 +104,7 @@ export async function getUsers(filters: UserFilters): Promise<UsersResponse> {
 }
 
 export async function createUser(data: CreateUserPayload): Promise<UserMutationResponse> {
+  await requireAdminSession();
   const requestHeaders = await headers();
   const response = await auth.api.createUser({
     headers: requestHeaders,

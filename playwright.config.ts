@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const port = 3100;
 const baseURL = `http://127.0.0.1:${port}`;
 const authFile = 'playwright/.auth/admin.json';
+const userAuthFile = 'playwright/.auth/user.json';
 const useSystemChrome = process.env.PLAYWRIGHT_USE_SYSTEM_CHROME === 'true';
 const bunExecutable = process.env.npm_execpath?.toLowerCase().includes('bun')
   ? process.env.npm_execpath
@@ -41,9 +42,27 @@ export default defineConfig({
     },
     {
       name: 'chromium',
+      testIgnore: [/permissions\.anonymous\.spec\.ts/, /permissions\.user\.spec\.ts/],
       use: {
         ...devices['Desktop Chrome'],
         storageState: authFile
+      },
+      dependencies: ['setup']
+    },
+    {
+      name: 'anonymous',
+      testMatch: /permissions\.anonymous\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome']
+      },
+      dependencies: ['setup']
+    },
+    {
+      name: 'standard-user',
+      testMatch: /permissions\.user\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: userAuthFile
       },
       dependencies: ['setup']
     }

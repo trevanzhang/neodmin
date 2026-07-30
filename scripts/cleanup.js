@@ -823,10 +823,18 @@ class FeatureCleanup {
       return;
     }
 
+    if (this.keepTheme && !themes.some((theme) => theme.value === this.keepTheme)) {
+      throw new Error(
+        `Unknown theme "${this.keepTheme}". Choose one of: ${themes
+          .map((theme) => theme.value)
+          .join(', ')}.`
+      );
+    }
+
     if (this.dryRun) {
       this.log(`Found ${themes.length} themes: ${themes.map((t) => t.value).join(', ')}`);
       if (this.keepTheme) {
-        const keep = themes.find((theme) => theme.value === this.keepTheme) || themes[0];
+        const keep = themes.find((theme) => theme.value === this.keepTheme);
         this.log(`Would keep ${keep.name} (${keep.value}) and remove the rest.`);
       } else {
         this.log('Would prompt user to pick one theme to keep and remove the rest.');
@@ -864,6 +872,20 @@ class FeatureCleanup {
     const toRemove = themes.filter((t) => t.value !== keep.value);
 
     this.log(`Keeping: ${keep.name} (${keep.value})`);
+
+    const templateConfigPath = path.join(ROOT, 'neodmin.config.json');
+    if (fs.existsSync(templateConfigPath)) {
+      const templateConfig = JSON.parse(fs.readFileSync(templateConfigPath, 'utf8'));
+      if (templateConfig.defaultTheme !== keep.value) {
+        templateConfig.defaultTheme = keep.value;
+        fs.writeFileSync(
+          templateConfigPath,
+          JSON.stringify(templateConfig, null, 2) + '\n',
+          'utf8'
+        );
+        this.log('鉁?Updated: neodmin.config.json defaultTheme');
+      }
+    }
 
     // Delete other theme CSS files
     for (const theme of toRemove) {
@@ -903,11 +925,13 @@ body {
     if (fs.existsSync(themeConfigPath)) {
       fs.writeFileSync(
         themeConfigPath,
-        `/**
+        `import { templateConfig } from '@/config/template-config';
+
+/**
  * Default theme that loads when no user preference is set
  * Change this value to set a different default theme
  */
-export const DEFAULT_THEME = '${keep.value}';
+export const DEFAULT_THEME = templateConfig.defaultTheme;
 
 export const THEMES = [
   {
@@ -1040,6 +1064,8 @@ Examples:
 Flags:
   --interactive   Select features via interactive prompts
   --preset NAME   Apply a supported cleanup baseline
+  --keep-theme NAME
+                  Keep this theme when removing extra themes
   --dry-run       Show what would be changed without modifying any files
   --force         Skip git safety check (not recommended)
   --all           Remove all optional features
@@ -1129,7 +1155,20 @@ async function main() {
   const args = process.argv.slice(2);
   const force = args.includes('--force');
   const dryRun = args.includes('--dry-run');
-  const filteredArgs = args.filter((a) => a !== '--force' && a !== '--dry-run');
+  const keepThemeIndex = args.indexOf('--keep-theme');
+  const keepTheme = keepThemeIndex === -1 ? undefined : args[keepThemeIndex + 1];
+  if (keepThemeIndex !== -1 && (!keepTheme || keepTheme.startsWith('-'))) {
+    console.error('--keep-theme requires a theme name.');
+    process.exitCode = 1;
+    return;
+  }
+  const filteredArgs = args.filter(
+    (argument, index) =>
+      argument !== '--force' &&
+      argument !== '--dry-run' &&
+      index !== keepThemeIndex &&
+      index !== keepThemeIndex + 1
+  );
 
   if (filteredArgs.includes('--help')) {
     showHelp();
@@ -1164,7 +1203,7 @@ async function main() {
     const cleanup = new FeatureCleanup(preset.features, {
       force,
       dryRun,
-      keepTheme: preset.keepTheme
+      keepTheme: keepTheme || preset.keepTheme
     });
     await cleanup.cleanup();
     return;
@@ -1184,14 +1223,14 @@ async function main() {
     const cleanup = new FeatureCleanup(PRESETS.minimal.features, {
       force,
       dryRun,
-      keepTheme: PRESETS.minimal.keepTheme
+      keepTheme: keepTheme || PRESETS.minimal.keepTheme
     });
     await cleanup.cleanup();
     return;
   }
 
   const features = filteredArgs.filter((a) => !a.startsWith('-'));
-  const cleanup = new FeatureCleanup(features, { force, dryRun });
+  const cleanup = new FeatureCleanup(features, { force, dryRun, keepTheme });
   await cleanup.cleanup();
 }
 

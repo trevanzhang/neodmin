@@ -8,10 +8,15 @@ import RenderResults from './render-result';
 import useThemeSwitching from './use-theme-switching';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 
-export default function KBar({ children }: { children: React.ReactNode }) {
+interface KBarProps {
+  children: React.ReactNode;
+  role?: string | null;
+}
+
+export default function KBar({ children, role }: KBarProps) {
   const router = useRouter();
   const t = useTranslations();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const filteredGroups = useFilteredNavGroups(navGroups, role);
 
   // These action are for the navigation
   const actions = useMemo(() => {

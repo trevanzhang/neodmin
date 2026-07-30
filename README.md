@@ -9,13 +9,14 @@ business services, database repositories, and migrations live in one
 repository and deploy as one application. Production requires a Node.js or Bun
 server runtime and PostgreSQL.
 
-![Dashboard preview](./public/shadcn-dashboard.png)
+![Neodmin dashboard preview](./public/neodmin-dashboard.png)
 
 ## What is included
 
 - Localized App Router pages under `src/app/[locale]`
 - Dashboard layout, analytics charts, data tables, and a command palette
 - Centralized application branding with a responsive sidebar identity
+- Interactive template customization for branding, locale, theme, and cleanup preset
 - Kanban board with drag-and-drop interactions
 - Chat interface with responsive conversation and message views
 - Notification center with local state
@@ -31,15 +32,16 @@ server runtime and PostgreSQL.
 - A persistent Product CRUD reference with migrations, seed data, filtering, and sorting
 - Validated and authenticated Route Handlers for Products and users
 - A feature cleanup script with regression tests
-- Playwright coverage for administrator sign-in and persistent Product CRUD
-- Node.js and Bun production containers
+- Playwright coverage for authentication, authorization, self-lockout protection, and persistent Product CRUD
+- Database-backed readiness checks, structured server errors, and baseline security headers
+- Health-checked Node.js and Bun production containers
 
 Products and Better Auth accounts share the configured database while keeping
 their schemas and migration commands independent.
 
 ## Stack
 
-- Next.js 16.2.6 and React 19.2.4
+- Next.js 16.2.12 and React 19.2.4
 - TypeScript 5.7 in strict mode
 - Tailwind CSS v4 and shadcn/ui
 - TanStack Query, Table, and Form
@@ -57,7 +59,8 @@ src/
 │   └── api/                      # Validated Route Handlers
 ├── components/                   # Shared UI, layout, form, and theme components
 ├── config/
-│   └── app-config.ts             # Application name, description, and home path
+│   ├── app-config.ts             # Runtime application identity
+│   └── template-config.ts        # Typed template defaults
 ├── features/
 │   ├── products/
 │   │   ├── api/
@@ -78,6 +81,8 @@ src/
 
 scripts/
 ├── init.mjs
+├── customize.mjs
+├── capture-preview.mjs
 ├── doctor.mjs
 ├── cleanup.js
 ├── cleanup.test.js
@@ -86,6 +91,8 @@ scripts/
 ├── db-reset.ts
 ├── db-check.ts
 └── cleanup-templates/
+
+neodmin.config.json               # Branding, locale, and theme source of truth
 ```
 
 ## Getting started
@@ -99,9 +106,14 @@ Requirements:
 git clone <your-repository-url> neodmin
 cd neodmin
 bun install --frozen-lockfile
+bun run customize
 bun run init
 bun run dev
 ```
+
+`bun run customize` configures the application name, description, repository
+URL, default language, default theme, and an optional cleanup preset. The
+interactive command shows the complete result before writing it.
 
 `bun run init` creates `.env.local` when needed, applies both migration
 systems, seeds the development administrator and Products, and finishes with
@@ -121,6 +133,30 @@ credentials when using the template beyond local evaluation.
 
 See [Database lifecycle](./docs/database.md) and
 [Authentication and databases](./docs/authentication.md) before deploying.
+
+## Customize the template
+
+Run the interactive workflow or provide flags for repeatable scaffolding:
+
+```bash
+bun run customize
+
+bun run customize -- \
+  --app-name "Acme Admin" \
+  --description "Operations console for Acme" \
+  --repository-url https://github.com/acme/admin \
+  --default-locale en \
+  --default-theme supabase \
+  --preset standard
+
+# Preview configuration and cleanup without writing
+bun run customize -- --app-name "Acme Admin" --preset minimal --dry-run
+```
+
+Supported cleanup presets are `showcase`, `standard`, and `minimal`. When the
+minimal preset removes extra themes, it preserves the selected default theme.
+Customization writes only `neodmin.config.json`; runtime branding, metadata,
+localization, and theme defaults derive from that file.
 
 ## Environment doctor
 
@@ -212,6 +248,7 @@ bun run format:check
 bun run lint:strict
 bun run typecheck
 bun run test
+bun audit
 bun run doctor
 bun run build
 
@@ -230,13 +267,19 @@ bun run test:e2e:ui
 ```
 
 Playwright starts the application on port `3100` with its own ignored
-`data/neodmin-e2e.db`, signs in as the seeded administrator, and exercises
-Product creation, editing, persistence, and deletion. It does not reuse the
-normal development database.
+`data/neodmin-e2e.db`. It verifies anonymous and standard-user boundaries,
+administrator self-lockout protection, and Product creation, editing,
+persistence, and deletion. It does not reuse the normal development database.
 
 If the bundled Chromium download is unavailable but Google Chrome is already
 installed, set `PLAYWRIGHT_USE_SYSTEM_CHROME=true` for a local diagnostic run.
 CI and normal runs continue to use Playwright's pinned Chromium build.
+
+To regenerate the branded README screenshot after a visual change:
+
+```bash
+bun run preview:capture
+```
 
 GitHub Actions initializes and verifies both SQLite and PostgreSQL, runs the
 Chromium end-to-end suite, and builds the application. The pre-push hook runs
@@ -258,7 +301,10 @@ Copy `env.example.txt` to `.env.local`.
 
 ## Docker
 
-Both images resolve dependencies with the pinned Bun release. `Dockerfile` uses Node.js for the production runtime; `Dockerfile.bun` uses Bun throughout. Both refuse to start without PostgreSQL and a strong Better Auth secret.
+Both images resolve dependencies with the pinned Bun release. `Dockerfile`
+uses Node.js for the production runtime; `Dockerfile.bun` uses Bun throughout.
+Both refuse to start without PostgreSQL and a strong Better Auth secret, and
+both use `/api/health` as their container readiness check.
 
 ```bash
 docker compose up -d postgres
@@ -285,6 +331,19 @@ docker run --rm -p 3000:3000 \
   -e NEXT_PUBLIC_APP_URL=http://localhost:3000 \
   neodmin
 ```
+
+Run Auth and application migrations as a release step before starting a new
+application version. See [Production deployment](./docs/deployment.md) for
+the complete sequence, health-check contract, security headers, and logging
+behavior.
+
+## Security and contributing
+
+Please report vulnerabilities through the private process in
+[SECURITY.md](./SECURITY.md), not through a public issue. Development setup,
+quality gates, and pull-request expectations are documented in
+[CONTRIBUTING.md](./CONTRIBUTING.md). User-visible changes are tracked in
+[CHANGELOG.md](./CHANGELOG.md).
 
 ## License
 

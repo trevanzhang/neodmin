@@ -287,6 +287,12 @@
     "searchPlaceholder": "搜索图标...",
     "noIcons": "未找到匹配 \"{search}\" 的图标"
   },
+  "Errors": {
+    "title": "页面加载失败",
+    "description": "服务器返回了意外错误。请重试；如果问题持续出现，请检查服务端日志。",
+    "reference": "错误编号：{id}",
+    "retry": "重试"
+  },
   "NotFound": {
     "title": "页面未找到",
     "description": "抱歉，您访问的页面不存在或已被移动。",

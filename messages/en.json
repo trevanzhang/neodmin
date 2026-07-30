@@ -287,6 +287,12 @@
     "searchPlaceholder": "Search icons...",
     "noIcons": "No icons found matching \"{search}\""
   },
+  "Errors": {
+    "title": "This page could not be loaded",
+    "description": "The server returned an unexpected error. Try the request again; if it keeps failing, check the server logs.",
+    "reference": "Error reference: {id}",
+    "retry": "Try again"
+  },
   "NotFound": {
     "title": "Page Not Found",
     "description": "Sorry, the page you are looking for doesn't exist or has been moved.",

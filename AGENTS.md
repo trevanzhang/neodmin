@@ -6,7 +6,7 @@ Project-specific instructions for coding agents working on Neodmin.
 
 Neodmin is a reusable full-stack admin dashboard starter and modular monolith:
 
-- Next.js 16.2.6 App Router
+- Next.js 16.2.12 App Router
 - React 19.2.4 and TypeScript 5.7 strict mode
 - Tailwind CSS v4
 - shadcn/ui on Base UI primitives
@@ -29,6 +29,7 @@ as production backend code and security boundaries.
 
 ```bash
 bun install --frozen-lockfile
+bun run customize
 bun run init
 bun run doctor
 bun run doctor --production
@@ -47,6 +48,8 @@ bun run typecheck
 bun run test
 bun run test:e2e
 bun run test:e2e:ui
+bun run preview:capture
+bun audit
 bun run check
 bun run build
 ```
@@ -54,6 +57,10 @@ bun run build
 `bun run check` is the non-build quality gate. Pre-push and CI run it before `bun run build`.
 Playwright E2E runs separately with `bun run test:e2e`; install its Chromium
 binary once with `bun run test:e2e:install`.
+
+Application identity, the default locale, and the default theme live in
+`neodmin.config.json`. Use `bun run customize` instead of scattering template
+branding across source files.
 
 `bun run init` creates `.env.local` without overwriting an existing file,
 applies both schemas, seeds development data, and runs `bun run doctor`.
@@ -237,6 +244,8 @@ After permanently using cleanup in a derived project, the cleanup script and tem
 - Playwright tests live in `e2e/`, use the dedicated SQLite E2E database, and run with one worker.
 - Prefer role, label, and row-scoped locators over implementation-specific CSS selectors.
 - Authentication setup is stored under ignored `playwright/.auth/`; never commit it.
+- `/api/health` is the unauthenticated database readiness endpoint used by both container images.
+- Unexpected server failures are logged as structured JSON; never include secrets or direct personal data in log context.
 - Bun version is pinned in `.bun-version`, `package.json`, CI, and Dockerfiles.
 - `.nvmrc` pins the supported Node.js development/runtime line.
 - `Dockerfile` builds with Bun and runs the standalone app on Node.js.

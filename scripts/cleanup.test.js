@@ -138,6 +138,60 @@ test('minimal preset dry run reports the theme it will keep', () => {
   }
 });
 
+test('minimal preset can preserve a customized default theme', () => {
+  const root = createFixture();
+  try {
+    writeFixture(root, 'src/styles/themes/vercel.css', "[data-theme='vercel'] {}\n");
+    writeFixture(root, 'src/styles/themes/mono.css', "[data-theme='mono'] {}\n");
+
+    const output = runCleanup(
+      root,
+      '--dry-run',
+      '--preset',
+      'minimal',
+      '--keep-theme',
+      'mono'
+    );
+
+    assert.match(output, /Would keep Mono \(mono\) and remove the rest/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('theme cleanup keeps the template configuration synchronized', () => {
+  const root = createFixture();
+  try {
+    writeFixture(root, 'src/styles/themes/vercel.css', "[data-theme='vercel'] {}\n");
+    writeFixture(root, 'src/styles/themes/mono.css', "[data-theme='mono'] {}\n");
+    writeFixture(
+      root,
+      'src/components/themes/theme.config.ts',
+      "export const THEMES = [{ name: 'Vercel', value: 'vercel' }, { name: 'Mono', value: 'mono' }];\n"
+    );
+    writeFixture(
+      root,
+      'neodmin.config.json',
+      `${JSON.stringify({ defaultTheme: 'vercel' }, null, 2)}\n`
+    );
+
+    runCleanup(root, '--preset', 'minimal', '--keep-theme', 'mono');
+
+    const templateConfig = JSON.parse(
+      fs.readFileSync(path.join(root, 'neodmin.config.json'), 'utf8')
+    );
+    const themeConfig = fs.readFileSync(
+      path.join(root, 'src/components/themes/theme.config.ts'),
+      'utf8'
+    );
+    assert.equal(templateConfig.defaultTheme, 'mono');
+    assert.match(themeConfig, /templateConfig\.defaultTheme/);
+    assert.match(themeConfig, /value: 'mono'/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('Sentry replacement config stays aligned with the main Next.js config', () => {
   const root = createFixture();
   try {

@@ -9,7 +9,7 @@ import { cookies } from 'next/headers';
 import NextTopLoader from 'nextjs-toploader';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { NextIntlClientProvider } from 'next-intl';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { appConfig } from '@/config/app-config';
@@ -27,24 +27,17 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({
-  params
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Metadata' });
-
+export function generateMetadata(): Metadata {
   return {
     applicationName: appConfig.name,
     ...(process.env.NEXT_PUBLIC_APP_URL
       ? { metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL) }
       : {}),
     title: {
-      default: t('title'),
-      template: t('titleTemplate')
+      default: appConfig.name,
+      template: `%s | ${appConfig.name}`
     },
-    description: t('description')
+    description: appConfig.description
   };
 }
 

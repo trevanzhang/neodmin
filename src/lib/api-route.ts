@@ -3,6 +3,7 @@ import 'server-only';
 import { APIError } from 'better-auth/api';
 import { NextResponse } from 'next/server';
 import type { ZodType } from 'zod';
+import { logServerError } from './logger';
 
 interface ValidationIssue {
   path: PropertyKey[];
@@ -126,6 +127,7 @@ export function apiErrorResponse(error: unknown): NextResponse {
     }
   }
 
+  logServerError('api_request_failed', error);
   return NextResponse.json(
     { success: false, message: 'An unexpected server error occurred' },
     { status: 500 }
